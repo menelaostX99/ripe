@@ -31,6 +31,7 @@ Row {
   // Start typing a new value.
   function edit() {
     input.forceActiveFocus()
+    input.selectAll()
   }
 
   function bump(delta) {
@@ -73,21 +74,20 @@ Row {
 
     HoverHandler { id: hover }
 
-    TextInput {
+    // Not a TextInput, so a paste can never stall the shell; see KeyField.qml.
+    KeyField {
       id: input
       anchors.fill: parent
-      horizontalAlignment: TextInput.AlignHCenter
-      verticalAlignment: TextInput.AlignVCenter
+      anchors.leftMargin: Style.space(4)
+      anchors.rightMargin: Style.space(4)
+      horizontalAlignment: Text.AlignHCenter
       color: root.foreground
-      font.family: root.fontFamily
-      font.pixelSize: root.fontSize
-      font.bold: true
-      selectByMouse: true
+      fontFamily: root.fontFamily
+      fontPixelSize: root.fontSize
+      fontBold: true
       maximumLength: 3
-      inputMethodHints: Qt.ImhDigitsOnly
-      validator: IntValidator { bottom: 0; top: 999 }
+      digitsOnly: true
       selectionColor: Style.selectionFillFor(root.foreground, root.accent)
-      selectedTextColor: root.foreground
       onActiveFocusChanged: {
         if (activeFocus) selectAll()
         else root.commit()
@@ -96,7 +96,7 @@ Row {
         root.commit()
         root.editingDone()
       }
-      Keys.onEscapePressed: {
+      onEscaped: {
         text = String(root.value)
         root.editingDone()
       }

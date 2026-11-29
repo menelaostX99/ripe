@@ -843,19 +843,18 @@ Panel {
                       color: root.faint
                       font.pixelSize: Style.font.bodySmall
                     }
-                    TextInput {
+                    // Not a TextInput, so a paste can never stall the shell;
+                    // see KeyField.qml.
+                    KeyField {
                       id: mixName
                       anchors.fill: parent
                       anchors.leftMargin: Style.space(8)
                       anchors.rightMargin: Style.space(8)
-                      verticalAlignment: TextInput.AlignVCenter
-                      clip: true
                       color: root.fg
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
+                      fontFamily: root.fontFamily
+                      fontPixelSize: Style.font.bodySmall
                       maximumLength: Model.MAX_MIX_NAME
                       selectionColor: Style.selectionFillFor(root.fg, root.accent)
-                      selectedTextColor: root.fg
                       function done() {
                         root.namingMix = false
                         keys.forceActiveFocus()
@@ -864,7 +863,7 @@ Panel {
                         root.svc.saveMix(text)
                         done()
                       }
-                      Keys.onEscapePressed: done()
+                      onEscaped: done()
                       onActiveFocusChanged: if (!activeFocus) root.namingMix = false
                     }
                   }
