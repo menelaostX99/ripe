@@ -15,5 +15,12 @@
   "about.sounds": "Umgebungsklänge mit freundlicher Genehmigung von Blanket von Rafael Mardojai CM und von den Aufnehmenden, die ihre Arbeit geteilt haben:",
   "about.edited": "bearbeitet von %1",
   "about.publicDomain": "Gemeinfrei",
-  "about.decoder": "Ogg-Vorbis-Dekodierung mit stb_vorbis von Sean Barrett."
+  "about.decoder": "Ogg-Vorbis-Dekodierung mit stb_vorbis von Sean Barrett.",
+  "menu.settings": "Einstellungen …",
+  "settings.title": "Ripe-Einstellungen",
+  "settings.timer": "Timer",
+  "settings.timesup": "Wenn die Zeit um ist",
+  "settings.focus": "Während des Fokus",
+  "settings.general": "Allgemein",
+  "sounds.title": "Klanglandschaft"
 }

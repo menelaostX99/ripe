@@ -15,5 +15,12 @@
   "about.sounds": "环境音由 Rafael Mardojai CM 的 Blanket 以及分享作品的录音者慷慨提供：",
   "about.edited": "由 %1 编辑",
   "about.publicDomain": "公有领域",
-  "about.decoder": "Ogg Vorbis 解码使用 Sean Barrett 的 stb_vorbis。"
+  "about.decoder": "Ogg Vorbis 解码使用 Sean Barrett 的 stb_vorbis。",
+  "menu.settings": "设置…",
+  "settings.title": "Ripe 设置",
+  "settings.timer": "计时器",
+  "settings.timesup": "时间到时",
+  "settings.focus": "专注时",
+  "settings.general": "通用",
+  "sounds.title": "声景"
 }

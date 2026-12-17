@@ -201,13 +201,13 @@ struct TimesUpView: View {
           piece(0, elapsed) { emblem(at: date, elapsed: elapsed) }
           piece(1, elapsed) {
             Text(L.t(afterFocus ? "alert.focus.eyebrow" : "alert.break.eyebrow"))
-              .font(Theme.font(15, .bold))
-              .tracking(3)
+              .font(Theme.font(13, .semibold))
+              .tracking(2.5)
               .foregroundColor(Theme.accent)
           }
           piece(2, elapsed) {
             Text(L.t(afterFocus ? "alert.focus.title" : "alert.break.title"))
-              .font(.system(size: 72, weight: .light))
+              .font(.system(size: 76, weight: .light, design: .rounded))
               .foregroundColor(Theme.fg)
               .lineLimit(1)
               .minimumScaleFactor(0.45)
@@ -220,7 +220,7 @@ struct TimesUpView: View {
           }
           piece(4, elapsed) {
             Text(nextLine)
-              .font(Theme.font(26))
+              .font(.system(size: 24, weight: .regular, design: .rounded).monospacedDigit())
               .foregroundColor(Theme.fg)
               .padding(.top, 4)
               .padding(.bottom, 10)
@@ -328,20 +328,17 @@ struct ChoiceButton: View {
       if armed { action() }
     } label: {
       Text(title)
-        .font(Theme.font(16, primary ? .bold : .regular))
+        .font(Theme.font(15, primary ? .semibold : .regular))
         .foregroundColor(primary ? Theme.onAccent : Theme.fg)
-        .padding(.horizontal, 22)
-        .frame(height: 42)
+        .padding(.horizontal, 24)
+        .frame(height: 44)
         .background(
-          RoundedRectangle(cornerRadius: Theme.corner)
-            .fill(primary ? Theme.accent : Theme.fg.opacity(hovering ? 0.14 : 0.07))
+          Capsule()
+            .fill(primary ? Theme.accent : Theme.fg.opacity(hovering ? 0.16 : 0.09))
             .brightness(primary && hovering ? 0.06 : 0)
         )
-        .overlay(
-          RoundedRectangle(cornerRadius: Theme.corner)
-            .strokeBorder(primary ? Color.clear : Theme.fg.opacity(0.22), lineWidth: 1)
-        )
-        .contentShape(Rectangle())
+        .shadow(color: primary ? Theme.accent.opacity(0.35) : Color.clear, radius: 10, x: 0, y: 4)
+        .contentShape(Capsule())
     }
     .buttonStyle(PressStyle())
     .opacity(armed ? 1 : 0.55)

@@ -168,52 +168,43 @@ final class GlobalShortcut: ObservableObject {
   }
 }
 
-/// The options row: the shortcut as a keycap. Click it, then type a new one.
+/// The settings row: the shortcut as a keycap. Click it, then type a new one.
 @MainActor
 struct ShortcutRow: View {
   @ObservedObject var shortcut: GlobalShortcut
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 6) {
       HStack {
         Text(L.t("option.shortcut"))
-          .font(Theme.font(13))
-          .foregroundColor(Theme.fg)
-          .lineLimit(1)
-          .truncationMode(.tail)
         Spacer(minLength: 12)
         Button {
           if shortcut.recording { shortcut.stopRecording() } else { shortcut.startRecording() }
         } label: {
           Text(shortcut.recording ? L.t("shortcut.press") : (shortcut.combo?.label ?? L.t("shortcut.none")))
-            .font(Theme.font(12, .semibold))
+            .font(Theme.font(12, .medium))
             .foregroundColor(shortcut.recording ? Theme.accent : Theme.fg)
             .padding(.horizontal, 10)
             .frame(minWidth: 64)
-            .frame(height: 24)
+            .frame(height: 22)
             .background(
-              RoundedRectangle(cornerRadius: Theme.corner)
-                .fill((shortcut.recording ? Theme.accent : Theme.fg).opacity(shortcut.recording ? 0.12 : 0.07))
+              RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill((shortcut.recording ? Theme.accent : Theme.fg).opacity(shortcut.recording ? 0.12 : 0.08))
             )
             .overlay(
-              RoundedRectangle(cornerRadius: Theme.corner)
-                .strokeBorder(shortcut.recording ? Theme.accent : Theme.fg.opacity(0.16), lineWidth: 1)
+              RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(shortcut.recording ? Theme.accent : Theme.fg.opacity(0.12), lineWidth: 1)
             )
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
       }
-      .frame(height: 38)
       if shortcut.recording || shortcut.taken {
         Text(L.t(shortcut.recording ? "shortcut.hint" : "shortcut.taken"))
           .font(Theme.font(11))
-          .foregroundColor(shortcut.taken && !shortcut.recording ? Theme.accent : Theme.faint)
+          .foregroundColor(shortcut.taken && !shortcut.recording ? Theme.accent : Theme.dim)
           .fixedSize(horizontal: false, vertical: true)
-          .padding(.bottom, 6)
       }
-    }
-    .overlay(alignment: .bottom) {
-      Rectangle().fill(Theme.fg.opacity(0.07)).frame(height: 1)
     }
   }
 }

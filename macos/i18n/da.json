@@ -15,5 +15,12 @@
   "about.sounds": "Baggrundslydene er venligst stillet til rådighed af Blanket af Rafael Mardojai CM og af de optagere, der har delt deres arbejde:",
   "about.edited": "redigeret af %1",
   "about.publicDomain": "Offentligt domæne",
-  "about.decoder": "Ogg Vorbis-afkodning med stb_vorbis af Sean Barrett."
+  "about.decoder": "Ogg Vorbis-afkodning med stb_vorbis af Sean Barrett.",
+  "menu.settings": "Indstillinger…",
+  "settings.title": "Indstillinger for Ripe",
+  "settings.timer": "Timer",
+  "settings.timesup": "Når tiden er gået",
+  "settings.focus": "Under fokus",
+  "settings.general": "Generelt",
+  "sounds.title": "Lydlandskab"
 }

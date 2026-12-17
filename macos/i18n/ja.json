@@ -15,5 +15,12 @@
   "about.sounds": "環境音は Rafael Mardojai CM による Blanket と、録音を共有してくださった方々のご厚意によるものです:",
   "about.edited": "編集: %1",
   "about.publicDomain": "パブリックドメイン",
-  "about.decoder": "Ogg Vorbis のデコードには Sean Barrett による stb_vorbis を使用しています。"
+  "about.decoder": "Ogg Vorbis のデコードには Sean Barrett による stb_vorbis を使用しています。",
+  "menu.settings": "設定…",
+  "settings.title": "Ripe の設定",
+  "settings.timer": "タイマー",
+  "settings.timesup": "時間になったら",
+  "settings.focus": "集中している間",
+  "settings.general": "一般",
+  "sounds.title": "サウンドスケープ"
 }

@@ -15,5 +15,12 @@
   "about.sounds": "Ambient sounds courtesy of Blanket by Rafael Mardojai CM, and of the recordists who shared their work:",
   "about.edited": "edited by %1",
   "about.publicDomain": "Public domain",
-  "about.decoder": "Ogg Vorbis decoding by stb_vorbis, by Sean Barrett."
+  "about.decoder": "Ogg Vorbis decoding by stb_vorbis, by Sean Barrett.",
+  "menu.settings": "Settings…",
+  "settings.title": "Ripe Settings",
+  "settings.timer": "Timer",
+  "settings.timesup": "When time is up",
+  "settings.focus": "While focusing",
+  "settings.general": "General",
+  "sounds.title": "Soundscape"
 }

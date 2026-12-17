@@ -15,5 +15,12 @@
   "about.sounds": "Suoni ambientali per gentile concessione di Blanket, di Rafael Mardojai CM, e dei fonici che hanno condiviso il loro lavoro:",
   "about.edited": "modificato da %1",
   "about.publicDomain": "Pubblico dominio",
-  "about.decoder": "Decodifica Ogg Vorbis con stb_vorbis, di Sean Barrett."
+  "about.decoder": "Decodifica Ogg Vorbis con stb_vorbis, di Sean Barrett.",
+  "menu.settings": "Impostazioni…",
+  "settings.title": "Impostazioni di Ripe",
+  "settings.timer": "Timer",
+  "settings.timesup": "Allo scadere del tempo",
+  "settings.focus": "Durante la concentrazione",
+  "settings.general": "Generali",
+  "sounds.title": "Paesaggio sonoro"
 }

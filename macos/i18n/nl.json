@@ -15,5 +15,12 @@
   "about.sounds": "Omgevingsgeluiden met dank aan Blanket van Rafael Mardojai CM en aan de opnemers die hun werk deelden:",
   "about.edited": "bewerkt door %1",
   "about.publicDomain": "Publiek domein",
-  "about.decoder": "Ogg Vorbis-decodering met stb_vorbis van Sean Barrett."
+  "about.decoder": "Ogg Vorbis-decodering met stb_vorbis van Sean Barrett.",
+  "menu.settings": "Instellingen…",
+  "settings.title": "Ripe-instellingen",
+  "settings.timer": "Timer",
+  "settings.timesup": "Als de tijd om is",
+  "settings.focus": "Tijdens focus",
+  "settings.general": "Algemeen",
+  "sounds.title": "Geluidslandschap"
 }

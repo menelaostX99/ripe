@@ -21,7 +21,7 @@ make install
 
 `make install` builds `Ripe.app`, copies it to `/Applications`, and opens it.
 The tomato appears in the menu bar. To have it there after every restart,
-turn on **Open Ripe at login** in the panel's options.
+turn on **Open Ripe at login** in Settings.
 
 The build fetches Blanket's fourteen sounds from
 [its repository](https://github.com/rafaelmardojai/blanket) (release 0.8.0)
@@ -40,11 +40,11 @@ the first time: right-click it, choose **Open**, then **Open** again (or run
 | On the menu bar icon | Does |
 | --- | --- |
 | Click | Open or close the panel |
-| Right-click or Control-click | A menu: start or pause, skip, start over, sounds, options, About |
+| Right-click or Control-click | A menu: start or pause, skip, start over, sounds, Settings, About |
 | Middle-click or Option-click | Skip to the other phase |
 
 **From anywhere**, Control-Option-P (⌃⌥P) starts or pauses the timer. To
-change it, open the options, click the shortcut, and type a new one (it needs
+change it, open Settings (⌘, or the panel's ⋯ menu), click the shortcut, and type a new one (it needs
 ⌘, ⌥ or ⌃); Esc cancels and Delete removes it.
 
 The panel keeps to a few keys; everything else is a click away:
@@ -57,9 +57,10 @@ The panel keeps to a few keys; everything else is a click away:
 | R | Start over |
 | E | Type a length in minutes, then Return |
 | Esc or ⌘W | Close |
-| ⌘, | Options |
+| ⌘, | Settings |
 | ⌘Q | Quit Ripe |
 
+Click a sound to mix it in and drag across it to set its level.
 Scroll over the minutes, the volume, or a sound's tile to turn it up or
 down. Right-click a saved mix to remove it.
 
@@ -77,7 +78,7 @@ uses two shortcuts that you make once in the **Shortcuts** app:
    **Turned Off**.
 2. Make another named exactly **Ripe Focus Off**, with **Set Focus** turning
    **Do Not Disturb** **Off**.
-3. Turn on **Silence notifications while focusing** in Ripe's options.
+3. Turn on **Silence notifications while focusing** in Ripe's Settings.
 
 Ripe runs the first when a focus session starts and the second when it ends
 or pauses. Unlike on Omarchy, Ripe cannot tell whether Do Not Disturb was
@@ -123,7 +124,7 @@ hotkey app can open: `open -g "ripe://toggle"`, `ripe://extend/5`,
 
 ## Remove
 
-Quit Ripe (⌘Q in the panel, or **Quit Ripe** in its options), turn off
+Quit Ripe (⌘Q in the panel, or **Quit Ripe** in its menu), turn off
 **Open Ripe at login** first if you had it on, then:
 
 ```bash

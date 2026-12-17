@@ -15,5 +15,12 @@
   "about.sounds": "Οι ήχοι περιβάλλοντος προέρχονται ευγενικά από το Blanket του Rafael Mardojai CM και από τους ηχολήπτες που μοιράστηκαν τη δουλειά τους:",
   "about.edited": "επεξεργασία: %1",
   "about.publicDomain": "Δημόσιος τομέας",
-  "about.decoder": "Αποκωδικοποίηση Ogg Vorbis με το stb_vorbis του Sean Barrett."
+  "about.decoder": "Αποκωδικοποίηση Ogg Vorbis με το stb_vorbis του Sean Barrett.",
+  "menu.settings": "Ρυθμίσεις…",
+  "settings.title": "Ρυθμίσεις του Ripe",
+  "settings.timer": "Χρονόμετρο",
+  "settings.timesup": "Όταν τελειώσει ο χρόνος",
+  "settings.focus": "Κατά την εστίαση",
+  "settings.general": "Γενικά",
+  "sounds.title": "Ηχοτοπίο"
 }

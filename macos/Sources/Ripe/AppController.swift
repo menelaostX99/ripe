@@ -25,6 +25,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   /// When the panel last closed. A click on the icon closes a transient
   /// popover before the icon hears it, and must not open it again.
   private var closedAt = Date.distantPast
+  private var settingsWindow: NSWindow?
 
   init(store: RipeStore) {
     self.store = store
@@ -163,7 +164,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
     menu.addItem(.separator())
     item(L.t("menu.open"), #selector(menuOpen), in: menu)
-    item(L.t("options.open") + "…", #selector(menuOptions), in: menu)
+    item(L.t("menu.settings"), #selector(menuOptions), in: menu).keyEquivalent = ","
     item(L.t("menu.about"), #selector(menuAbout), in: menu)
     menu.addItem(.separator())
     item(L.t("action.quit"), #selector(quit), in: menu).keyEquivalent = "q"
@@ -188,14 +189,38 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   @objc private func menuSounds() { store.toggleAmbient() }
   @objc private func menuOpen() { openPanel() }
 
-  @objc private func menuOptions() {
-    ui.showOptions = true
-    openPanel()
-  }
+  @objc private func menuOptions() { openSettings() }
+  @objc private func menuAbout() { showAbout() }
 
-  @objc private func menuAbout() {
+  func showAbout() {
+    if popover.isShown { closePanel() }
     activateApp()
     NSApp.orderFrontStandardAboutPanel(options: [.credits: Credits.text()])
+  }
+
+  // ---- settings
+
+  /// The Settings window, made the first time it is asked for.
+  func openSettings() {
+    if popover.isShown { closePanel() }
+    if settingsWindow == nil {
+      let host = NSHostingController(rootView: SettingsView(store: store, shortcut: shortcut))
+      let window = NSWindow(contentViewController: host)
+      window.title = L.t("settings.title")
+      window.styleMask = [.titled, .closable]
+      window.isReleasedWhenClosed = false
+      window.setContentSize(NSSize(width: 460, height: 560))
+      window.center()
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(settingsClosed(_:)), name: NSWindow.willCloseNotification, object: window)
+      settingsWindow = window
+    }
+    activateApp()
+    settingsWindow?.makeKeyAndOrderFront(nil)
+  }
+
+  @objc private func settingsClosed(_ note: Notification) {
+    shortcut.stopRecording()
   }
 
   // ---- the panel
@@ -204,7 +229,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     popover.behavior = .transient
     popover.animates = !Theme.reduceMotion
     popover.delegate = self
-    let host = NSHostingController(rootView: PanelView(store: store, ui: ui, shortcut: shortcut))
+    let actions = PanelActions(
+      settings: { [weak self] in self?.openSettings() },
+      about: { [weak self] in self?.showAbout() },
+      quit: { NSApp.terminate(nil) })
+    let host = NSHostingController(rootView: PanelView(store: store, ui: ui, actions: actions))
     host.sizingOptions = [.preferredContentSize]
     popover.contentViewController = host
   }
@@ -286,9 +315,18 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
   private func handleKey(_ event: NSEvent) -> Bool {
     if alerts.isShown { return alerts.handleKey(event) }
-    guard popover.isShown, let window = panelWindow, event.window === window else { return false }
-    // Typing a new global shortcut in the options.
+    // Typing a new global shortcut in the settings.
     if shortcut.recording { return shortcut.record(event) }
+    if let settings = settingsWindow, event.window === settings {
+      guard event.modifierFlags.contains(.command) else { return false }
+      switch (event.charactersIgnoringModifiers ?? "").lowercased() {
+      case "w": settings.performClose(nil)
+      case "q": NSApp.terminate(nil)
+      default: return false
+      }
+      return true
+    }
+    guard popover.isShown, let window = panelWindow, event.window === window else { return false }
 
     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
     let key = (event.charactersIgnoringModifiers ?? "").lowercased()
@@ -296,7 +334,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
       switch key {
       case "q": NSApp.terminate(nil)
       case "w": closePanel()
-      case ",": ui.showOptions.toggle()
+      case ",": openSettings()
       default: return false
       }
       return true

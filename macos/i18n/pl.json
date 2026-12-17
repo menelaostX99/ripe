@@ -15,5 +15,12 @@
   "about.sounds": "Dźwięki otoczenia dzięki uprzejmości Blanket autorstwa Rafaela Mardojaia CM oraz autorów nagrań, którzy udostępnili swoją pracę:",
   "about.edited": "edycja: %1",
   "about.publicDomain": "Domena publiczna",
-  "about.decoder": "Dekodowanie Ogg Vorbis: stb_vorbis autorstwa Seana Barretta."
+  "about.decoder": "Dekodowanie Ogg Vorbis: stb_vorbis autorstwa Seana Barretta.",
+  "menu.settings": "Ustawienia…",
+  "settings.title": "Ustawienia Ripe",
+  "settings.timer": "Minutnik",
+  "settings.timesup": "Gdy czas minie",
+  "settings.focus": "Podczas skupienia",
+  "settings.general": "Ogólne",
+  "sounds.title": "Pejzaż dźwiękowy"
 }

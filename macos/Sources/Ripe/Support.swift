@@ -69,6 +69,23 @@ enum Theme {
   static let shade = Color(nsColor: .windowBackgroundColor)
   static let corner: CGFloat = 8
 
+  /// A break wears the green of the tomato's leaves.
+  static let leaf = Color(nsColor: NSColor(srgbRed: 0.27, green: 0.66, blue: 0.43, alpha: 1))
+
+  /// Focus is tomato red; a break is leaf green.
+  static func phase(_ phase: Phase) -> Color {
+    phase == .focus ? accent : leaf
+  }
+
+  /// The ring's colours, from where the light falls to where it does not.
+  static func gradient(_ phase: Phase) -> [Color] {
+    phase == .focus
+      ? [Color(nsColor: NSColor(srgbRed: 1.0, green: 0.52, blue: 0.36, alpha: 1)),
+         Color(nsColor: NSColor(srgbRed: 0.86, green: 0.25, blue: 0.27, alpha: 1))]
+      : [Color(nsColor: NSColor(srgbRed: 0.47, green: 0.82, blue: 0.52, alpha: 1)),
+         Color(nsColor: NSColor(srgbRed: 0.16, green: 0.58, blue: 0.42, alpha: 1))]
+  }
+
   static var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
   static func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {

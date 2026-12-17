@@ -15,5 +15,12 @@
   "about.sounds": "Bakgrundsljuden kommer med vänligt tillstånd från Blanket av Rafael Mardojai CM och från de inspelare som delat med sig av sitt arbete:",
   "about.edited": "redigerat av %1",
   "about.publicDomain": "Allmän egendom",
-  "about.decoder": "Ogg Vorbis-avkodning med stb_vorbis av Sean Barrett."
+  "about.decoder": "Ogg Vorbis-avkodning med stb_vorbis av Sean Barrett.",
+  "menu.settings": "Inställningar…",
+  "settings.title": "Inställningar för Ripe",
+  "settings.timer": "Timer",
+  "settings.timesup": "När tiden är ute",
+  "settings.focus": "Under fokus",
+  "settings.general": "Allmänt",
+  "sounds.title": "Ljudlandskap"
 }

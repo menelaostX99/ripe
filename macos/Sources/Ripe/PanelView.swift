@@ -2,119 +2,54 @@ import AppKit
 import SwiftUI
 import RipeCore
 
-/// The popover under the menu bar icon: the timer on the left, the
-/// soundscape (or the options) on the right, and every key along the bottom.
+/// The popover under the menu bar icon, in one column: the phase, the dial,
+/// the transport, the length, and the soundscape.
 @MainActor
 struct PanelView: View {
   @ObservedObject var store: RipeStore
   @ObservedObject var ui: PanelState
-  let shortcut: GlobalShortcut
+  let actions: PanelActions
+
+  static let width: CGFloat = 328
+  static let inset: CGFloat = 16
+  static var content: CGFloat { width - inset * 2 }
 
   var body: some View {
-    VStack(spacing: 16) {
-      HStack(alignment: .top, spacing: 22) {
-        TimerColumn(store: store, ui: ui)
-          .frame(width: 250)
-        Rectangle()
-          .fill(Theme.fg.opacity(0.08))
-          .frame(width: 1)
-          .frame(maxHeight: .infinity)
-        MixColumn(store: store, ui: ui, shortcut: shortcut)
-          .frame(width: 352)
-      }
-      .fixedSize(horizontal: false, vertical: true)
+    VStack(spacing: 0) {
+      header
+      Dial(store: store)
+        .padding(.top, 18)
+      Transport(store: store)
+        .padding(.top, 14)
+      LengthControls(store: store, ui: ui)
+        .padding(.top, 16)
       Rectangle()
         .fill(Theme.fg.opacity(0.08))
         .frame(height: 1)
-      KeyHints()
+        .padding(.vertical, 16)
+      Soundscape(store: store, ui: ui)
     }
-    .padding(20)
+    .padding(PanelView.inset)
+    .frame(width: PanelView.width)
     .coordinateSpace(name: panelSpace)
   }
-}
 
-// ---------------------------------------------------------------- timer
-
-@MainActor
-struct TimerColumn: View {
-  @ObservedObject var store: RipeStore
-  @ObservedObject var ui: PanelState
-  // A plain State, not the @State macro: the macro's plugin comes only
-  // with the full Xcode, and Ripe builds with the Command Line Tools.
-  private let ctaHoverState = State(initialValue: false)
-  private var ctaHover: Bool {
-    get { ctaHoverState.wrappedValue }
-    nonmutating set { ctaHoverState.wrappedValue = newValue }
-  }
-
-  var body: some View {
-    VStack(spacing: 16) {
-      PhaseTabs(store: store)
-      Dial(store: store)
-      controls
-      VStack(spacing: 8) {
-        MinutesStepper(store: store, ui: ui)
-        presets
-      }
-    }
-  }
-
-  private var ctaTitle: String {
-    L.t(store.running ? "action.pause" : store.paused ? "action.resume" : "action.start")
-  }
-
-  private var controls: some View {
-    HStack(spacing: 6) {
-      // The one loud thing in the panel.
-      Button {
-        store.toggle()
+  private var header: some View {
+    HStack(spacing: 10) {
+      PhaseTabs(store: store, width: PanelView.content - 38)
+      Menu {
+        Button(L.t("menu.settings")) { actions.settings() }
+        Button(L.t("menu.about")) { actions.about() }
+        Divider()
+        Button(L.t("action.quit")) { actions.quit() }
       } label: {
-        HStack(spacing: 9) {
-          Image(systemName: store.running ? "pause.fill" : "play.fill")
-            .font(Theme.font(12))
-          Text(ctaTitle)
-            .font(Theme.font(15, .bold))
-        }
-        .foregroundColor(Theme.onAccent)
-        .frame(maxWidth: .infinity)
-        .frame(height: 36)
-        .background(
-          RoundedRectangle(cornerRadius: Theme.corner)
-            .fill(Theme.accent)
-            .brightness(ctaHover ? 0.06 : 0)
-        )
-        .contentShape(Rectangle())
+        Image(systemName: "ellipsis.circle")
+          .font(.system(size: 16, weight: .regular))
+          .foregroundColor(Theme.dim)
       }
-      .buttonStyle(PressStyle())
-      .onHover { ctaHover = $0 }
-
-      IconButton(symbol: "forward.end.fill", help: L.t("action.skip." + store.phase.rawValue)) {
-        store.skip()
-      }
-      IconButton(symbol: "arrow.counterclockwise", help: L.t("action.reset")) {
-        store.reset()
-      }
-      .opacity(store.idle ? 0.4 : 1)
-    }
-  }
-
-  private var presets: some View {
-    HStack(spacing: 2) {
-      ForEach(Model.presets[store.phase] ?? [], id: \.self) { minutes in
-        let selected = store.sessionMinutes == minutes
-        Button {
-          store.setLength(minutes)
-        } label: {
-          Text(L.number(minutes))
-            .font(Theme.font(12, selected ? .semibold : .regular))
-            .foregroundColor(selected ? Theme.fg : Theme.dim)
-            .padding(.horizontal, 9)
-            .frame(height: 24)
-            .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.fg.opacity(selected ? 0.12 : 0)))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressStyle())
-      }
+      .menuStyle(.borderlessButton)
+      .menuIndicator(.hidden)
+      .frame(width: 28, height: 28)
     }
   }
 }
@@ -123,38 +58,43 @@ struct TimerColumn: View {
 @MainActor
 struct PhaseTabs: View {
   @ObservedObject var store: RipeStore
+  let width: CGFloat
 
-  private let inset: CGFloat = 3
-  private var half: CGFloat { (250 - inset * 2) / 2 }
+  private let inset: CGFloat = 2
+  private let height: CGFloat = 28
+  private var half: CGFloat { (width - inset * 2) / 2 }
 
   var body: some View {
     ZStack(alignment: .leading) {
-      RoundedRectangle(cornerRadius: Theme.corner)
-        .fill(Theme.fg.opacity(0.06))
-      RoundedRectangle(cornerRadius: max(0, Theme.corner - inset))
-        .fill(Theme.fg.opacity(0.14))
-        .frame(width: half, height: 32 - inset * 2)
+      Capsule()
+        .fill(Theme.fg.opacity(0.07))
+      Capsule()
+        .fill(Theme.fg.opacity(0.13))
+        .shadow(color: Color.black.opacity(0.12), radius: 2, x: 0, y: 1)
+        .frame(width: half, height: height - inset * 2)
         .offset(x: inset + (store.phase == .rest ? half : 0))
-        .animation(Theme.reduceMotion ? nil : .easeOut(duration: 0.18), value: store.phase)
+        .animation(Theme.reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.82), value: store.phase)
       HStack(spacing: 0) {
         ForEach(Phase.allCases, id: \.self) { phase in
           let current = store.phase == phase
           Text(L.t("phase." + phase.rawValue))
-            .font(Theme.font(13, current ? .bold : .regular))
+            .font(Theme.font(12, current ? .semibold : .regular))
             .foregroundColor(current ? Theme.fg : Theme.dim)
-            .frame(width: half, height: 32 - inset * 2)
+            .frame(width: half, height: height - inset * 2)
             .contentShape(Rectangle())
             .onTapGesture { store.selectPhase(phase) }
         }
       }
       .padding(.horizontal, inset)
     }
-    .frame(height: 32)
+    .frame(width: width, height: height)
   }
 }
 
-/// The dial: a ring that empties clockwise, a minute track inside it, and
-/// the time in the middle. Clicking it starts or pauses.
+// ----------------------------------------------------------------- dial
+
+/// The dial: a ring that empties clockwise as the session runs, with the
+/// time in the middle. Clicking it starts or pauses.
 @MainActor
 struct Dial: View {
   @ObservedObject var store: RipeStore
@@ -162,9 +102,9 @@ struct Dial: View {
   /// How long the wind-up at the start of a session takes.
   static let windLength = 0.8
   /// How long the ring of light at the end of a phase takes.
-  static let rippleLength = 0.6
+  static let rippleLength = 0.7
 
-  private let size: CGFloat = 212
+  private let size: CGFloat = 184
 
   /// The wind-up or the ripple is playing: frames at the display's own rate.
   private var animating: Bool {
@@ -190,7 +130,7 @@ struct Dial: View {
       .frame(width: size, height: size)
       .contentShape(Circle())
     }
-    .buttonStyle(PressStyle(scale: 0.98))
+    .buttonStyle(PressStyle(scale: 0.985))
   }
 
   private func face(at date: Date) -> some View {
@@ -199,7 +139,7 @@ struct Dial: View {
     let remaining = 1 - store.progress(at: t)
 
     // Starting a session winds the dial up like a kitchen timer: the ring
-    // and its minute marks sweep round to full, then the clock takes over.
+    // sweeps round to full, then the clock takes over.
     let sinceStart = store.startedAt.map { date.timeIntervalSince($0) } ?? -1
     let winding = !reduce && store.running && sinceStart >= 0 && sinceStart < Dial.windLength
     let wind = winding ? Ease.inOutCubic(sinceStart / Dial.windLength) : 1
@@ -210,16 +150,12 @@ struct Dial: View {
 
     let drawing = DialDrawing(
       size: size,
-      remaining: remaining,
-      wind: wind,
-      winding: winding,
+      fraction: winding ? wind : remaining,
       ripple: rippling ? Ease.outCubic(sinceEnd / Dial.rippleLength) : nil,
       idle: store.idle,
-      running: store.running,
       paused: store.paused,
-      color: store.phase == .focus ? Theme.accent : Theme.fg,
-      fg: Theme.fg,
-      accent: Theme.accent
+      colors: Theme.gradient(store.phase),
+      track: Theme.fg.opacity(0.08)
     )
     return ZStack {
       Canvas { context, _ in drawing.draw(in: &context) }
@@ -231,24 +167,23 @@ struct Dial: View {
   private func center(at t: Double) -> some View {
     let clock = Model.clock(store.remainingMs(at: t))
     let progress = store.progress(at: t)
-    let color = store.phase == .focus ? Theme.accent : Theme.fg
-    return VStack(spacing: 3) {
+    let color = Theme.phase(store.phase)
+    return VStack(spacing: 1) {
       // The tomato ripens with the session: it fills from the bottom and
       // its colour deepens from pale to full.
       TomatoView(level: store.idle ? 1 : progress,
-                 color: store.idle ? Theme.dim : color.opacity(0.35 + 0.65 * progress))
-        .frame(width: 22, height: 22)
+                 color: store.idle ? Theme.dim : color.opacity(0.4 + 0.6 * progress))
+        .frame(width: 18, height: 18)
         .opacity(store.paused ? 0.55 : 1)
-      Color.clear.frame(height: 2)
-      Text(stateLabel.uppercased())
-        .font(Theme.font(11, .bold))
-        .tracking(2)
+      Text(stateLabel)
+        .font(Theme.font(12, .medium))
         .foregroundColor(store.running ? color : Theme.dim)
-      ClockText(text: clock, size: clock.count > 5 ? 32 : 42)
+        .padding(.top, 5)
+      ClockText(text: clock, size: clock.count > 5 ? 34 : 44)
         .opacity(store.paused ? 0.55 : 1)
       Text(detailLabel)
-        .font(Theme.font(12))
-        .foregroundColor(Theme.dim)
+        .font(Theme.font(11))
+        .foregroundColor(Theme.faint)
     }
   }
 
@@ -265,24 +200,21 @@ struct Dial: View {
   }
 }
 
-/// Everything around the dial's clock, drawn in one pass on a canvas so a
+/// The ring round the dial's clock, drawn in one pass on a canvas so a
 /// frame costs little and every frame of the wind-up can be shown.
 struct DialDrawing {
   let size: CGFloat
-  let remaining: Double
-  let wind: Double
-  let winding: Bool
+  /// How much of the ring is lit, 0 to 1.
+  let fraction: Double
   /// How far the ring of light has spread, 0 to 1, or nil.
   let ripple: Double?
   let idle: Bool
-  let running: Bool
   let paused: Bool
-  let color: Color
-  let fg: Color
-  let accent: Color
+  let colors: [Color]
+  let track: Color
 
-  private let stroke: CGFloat = 5
-  private var orbit: CGFloat { (size - stroke) / 2 - 4 }
+  private let stroke: CGFloat = 9
+  private var orbit: CGFloat { (size - stroke) / 2 - 8 }
   private var center: CGPoint { CGPoint(x: size / 2, y: size / 2) }
 
   /// A point on a circle round the centre, `angle` radians clockwise from
@@ -296,63 +228,100 @@ struct DialDrawing {
   }
 
   func draw(in context: inout GraphicsContext) {
-    let shown = max(0, min(1, winding ? wind : remaining))
+    let shown = max(0, min(1, fraction))
     let head = 2 * Double.pi * (1 - shown)
+    let tint = colors.last ?? Color.red
 
     if let ripple = ripple {
-      let radius = (size - 8) / 2 * CGFloat(1 + 0.16 * ripple)
-      context.stroke(dot(center, radius * 2), with: .color(accent.opacity(0.7 * (1 - ripple))), lineWidth: 2)
+      let radius = orbit + 14 * CGFloat(ripple)
+      context.stroke(dot(center, radius * 2), with: .color(tint.opacity(0.6 * (1 - ripple))),
+                     lineWidth: 2 + 2 * CGFloat(1 - ripple))
     }
 
-    // Sixty minute marks: minutes still to run stay lit, spent ones go dark.
-    for index in 0..<60 {
-      let major = index % 5 == 0
-      let at = Double(index) / 60
-      let live = (idle || at >= 1 - remaining - 0.0001) && at >= 1 - wind - 0.0001
-      let width: CGFloat = major ? 2 : 1
-      let height: CGFloat = major ? 7 : 4
-      let mark = Path(roundedRect: CGRect(x: -width / 2, y: -(size / 2 - 18), width: width, height: height),
-                      cornerRadius: width / 2)
-        .applying(CGAffineTransform(rotationAngle: CGFloat(at * 2 * Double.pi))
-          .concatenating(CGAffineTransform(translationX: center.x, y: center.y)))
-      context.fill(mark, with: .color(fg.opacity(live ? (major ? 0.5 : 0.26) : 0.08)))
-    }
+    context.stroke(dot(center, orbit * 2), with: .color(track), lineWidth: stroke)
+    guard shown > 0.001 else { return }
 
-    // The track, and the ring from its head round to the top.
-    context.stroke(dot(center, orbit * 2), with: .color(fg.opacity(0.09)), lineWidth: stroke)
-    if shown > 0.001 {
-      var arc = Path()
-      let steps = max(2, Int(shown * 360))
-      for step in 0...steps {
-        let angle = head + (2 * Double.pi - head) * Double(step) / Double(steps)
-        if step == 0 { arc.move(to: point(angle, orbit)) } else { arc.addLine(to: point(angle, orbit)) }
-      }
-      context.stroke(arc, with: .color(color.opacity(paused ? 0.5 : 1)),
-                     style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+    // The ring, from its head round to the top.
+    var arc = Path()
+    let steps = max(2, Int(shown * 360))
+    for step in 0...steps {
+      let angle = head + (2 * Double.pi - head) * Double(step) / Double(steps)
+      if step == 0 { arc.move(to: point(angle, orbit)) } else { arc.addLine(to: point(angle, orbit)) }
     }
+    let shading = GraphicsContext.Shading.linearGradient(
+      Gradient(colors: colors), startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: size, y: size))
+    let style = StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round)
 
-    // A comet's tail behind the head: dots that shrink and fade along the
-    // path it has just travelled, never back past the top.
-    if running && !winding {
-      for index in 0..<14 {
-        let angle = head - Double(index + 1) * 0.034
-        guard angle > 0 else { continue }
-        let diameter = stroke * CGFloat(1 - Double(index) / 20)
-        context.fill(dot(point(angle, orbit), diameter), with: .color(color.opacity(0.6 * (1 - Double(index) / 14))))
-      }
-    }
+    // A soft glow under the ring, as if it were lit.
+    var glow = context
+    glow.addFilter(.blur(radius: 6))
+    glow.opacity = paused ? 0.1 : (idle ? 0.22 : 0.4)
+    glow.stroke(arc, with: shading, style: style)
 
-    // The head of the ring, with a soft halo.
+    var ring = context
+    ring.opacity = paused ? 0.45 : 1
+    ring.stroke(arc, with: shading, style: style)
+
+    // A bright bead rides at the head of the ring.
     if !idle {
-      context.fill(dot(point(head, orbit), 22), with: .color(color.opacity(0.22)))
-      context.fill(dot(point(head, orbit), 11), with: .color(color))
+      context.fill(dot(point(head, orbit), stroke * 0.44), with: .color(Color.white.opacity(paused ? 0.6 : 0.95)))
     }
   }
 }
 
-/// The length of the session: minus and plus buttons around a number that
-/// can be typed into or scrolled over. At rest it sets the saved length;
-/// during a session it moves that session only.
+// ------------------------------------------------------------ transport
+
+/// Start over, start or pause, skip: the three things to do to a session.
+@MainActor
+struct Transport: View {
+  @ObservedObject var store: RipeStore
+
+  var body: some View {
+    HStack(spacing: 22) {
+      RoundButton(symbol: "arrow.counterclockwise", help: L.t("action.reset")) {
+        store.reset()
+      }
+      .opacity(store.idle ? 0.4 : 1)
+      RoundButton(symbol: store.running ? "pause.fill" : "play.fill", help: toggleTitle, size: 56,
+                  tint: Theme.phase(store.phase), filled: true) {
+        store.toggle()
+      }
+      RoundButton(symbol: "forward.end.fill", help: L.t("action.skip." + store.phase.rawValue)) {
+        store.skip()
+      }
+    }
+  }
+
+  private var toggleTitle: String {
+    L.t(store.running ? "action.pause" : store.paused ? "action.resume" : "action.start")
+  }
+}
+
+// --------------------------------------------------------------- length
+
+@MainActor
+struct LengthControls: View {
+  @ObservedObject var store: RipeStore
+  @ObservedObject var ui: PanelState
+
+  var body: some View {
+    VStack(spacing: 10) {
+      MinutesStepper(store: store, ui: ui)
+      HStack(spacing: 6) {
+        ForEach(Model.presets[store.phase] ?? [], id: \.self) { minutes in
+          Chip(title: L.number(minutes), current: store.sessionMinutes == minutes,
+               tint: Theme.phase(store.phase), minWidth: 44) {
+            store.setLength(minutes)
+          }
+        }
+      }
+    }
+  }
+}
+
+/// The length of the session: minus and plus around a number that can be
+/// typed into or scrolled over. At rest it sets the saved length; during a
+/// session it moves that session only.
 @MainActor
 struct MinutesStepper: View {
   @ObservedObject var store: RipeStore
@@ -368,30 +337,43 @@ struct MinutesStepper: View {
   private var value: Int { store.sessionMinutes }
 
   var body: some View {
-    HStack(spacing: 6) {
-      IconButton(symbol: "minus", size: 26) { bump(-1) }
-        .opacity(value > range.lowerBound ? 1 : 0.4)
+    HStack(spacing: 2) {
+      step("minus", -1)
+        .opacity(value > range.lowerBound ? 1 : 0.35)
       field
-      IconButton(symbol: "plus", size: 26) { bump(1) }
-        .opacity(value < range.upperBound ? 1 : 0.4)
       Text(L.t("unit.min"))
         .font(Theme.font(12))
         .foregroundColor(Theme.dim)
-        .padding(.leading, 4)
+        .padding(.trailing, 6)
+      step("plus", 1)
+        .opacity(value < range.upperBound ? 1 : 0.35)
     }
+    .padding(2)
+    .background(Capsule().fill(Theme.fg.opacity(0.06)))
+    .overlay(Capsule().strokeBorder(focused ? Theme.phase(store.phase).opacity(0.8) : Color.clear, lineWidth: 1.5))
+  }
+
+  private func step(_ symbol: String, _ delta: Int) -> some View {
+    Button {
+      bump(delta)
+    } label: {
+      Image(systemName: symbol)
+        .font(.system(size: 11, weight: .bold))
+        .foregroundColor(Theme.fg)
+        .frame(width: 26, height: 26)
+        .background(Circle().fill(Theme.fg.opacity(0.08)))
+        .contentShape(Circle())
+    }
+    .buttonStyle(PressStyle(scale: 0.9))
   }
 
   private var field: some View {
     let box = TextField("", text: textState.projectedValue)
       .textFieldStyle(.plain)
-      .font(Theme.font(13, .bold).monospacedDigit())
-      .multilineTextAlignment(.center)
-      .frame(width: 46, height: 26)
-      .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.fg.opacity(focused ? 0.1 : 0.06)))
-      .overlay(
-        RoundedRectangle(cornerRadius: Theme.corner)
-          .strokeBorder(focused ? Theme.accent : Theme.fg.opacity(0.12), lineWidth: 1)
-      )
+      .font(Theme.font(13, .semibold).monospacedDigit())
+      .multilineTextAlignment(.trailing)
+      .frame(width: 34, height: 26)
+      .padding(.leading, 8)
       .focused($focused)
     let typed = box
       .onSubmit { submit() }
@@ -452,48 +434,10 @@ struct MinutesStepper: View {
 
 // ----------------------------------------------------------- soundscape
 
+/// The mixer: a volume, fourteen sounds to layer, and the mixes saved from
+/// them.
 @MainActor
-struct MixColumn: View {
-  @ObservedObject var store: RipeStore
-  @ObservedObject var ui: PanelState
-  let shortcut: GlobalShortcut
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      HStack {
-        Text(L.t(ui.showOptions ? "options.title" : "sounds.title"))
-          .font(Theme.font(11, .bold))
-          .tracking(2)
-          .foregroundColor(Theme.dim)
-        Spacer()
-        IconButton(symbol: ui.showOptions ? "xmark" : "gearshape",
-                   help: L.t(ui.showOptions ? "options.close" : "options.open"),
-                   selected: ui.showOptions, size: 30) {
-          ui.showOptions.toggle()
-        }
-      }
-      .frame(height: 32)
-
-      // The mix and the options trade places with a short slide and fade.
-      ZStack(alignment: .topLeading) {
-        MixView(store: store, ui: ui)
-          .opacity(ui.showOptions ? 0 : 1)
-          .offset(x: ui.showOptions ? -14 : 0)
-          .allowsHitTesting(!ui.showOptions)
-          .accessibilityHidden(ui.showOptions)
-        OptionsView(store: store, shortcut: shortcut)
-          .opacity(ui.showOptions ? 1 : 0)
-          .offset(x: ui.showOptions ? 0 : 14)
-          .allowsHitTesting(ui.showOptions)
-          .accessibilityHidden(!ui.showOptions)
-      }
-      .animation(Theme.reduceMotion ? nil : .easeOut(duration: 0.18), value: ui.showOptions)
-    }
-  }
-}
-
-@MainActor
-struct MixView: View {
+struct Soundscape: View {
   @ObservedObject var store: RipeStore
   @ObservedObject var ui: PanelState
   private let nameState = State(initialValue: "")
@@ -503,8 +447,8 @@ struct MixView: View {
   }
   @FocusState private var naming: Bool
 
-  private let spacing: CGFloat = 6
-  private var tileWidth: CGFloat { (352 - spacing * 3) / 4 }
+  private let spacing: CGFloat = 8
+  private var tileWidth: CGFloat { (PanelView.content - spacing * 3) / 4 }
 
   private var canSave: Bool {
     !store.settings.active.isEmpty && store.currentMix == nil && store.settings.mixes.count < Model.maxMixes
@@ -512,42 +456,57 @@ struct MixView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 8) {
+        Text(L.t("sounds.title"))
+          .font(Theme.font(13, .semibold))
+          .foregroundColor(Theme.fg)
+        Spacer(minLength: 8)
+        if store.soundsAvailable { volume }
+      }
+      .frame(height: 26)
       if store.soundsAvailable {
-        master
         tiles
         if !store.settings.mixes.isEmpty || canSave || ui.namingMix {
           mixes
         }
       }
-      Text(hint)
-        .font(Theme.font(11))
-        .foregroundColor(Theme.faint)
-        .lineSpacing(2)
-        .fixedSize(horizontal: false, vertical: true)
+      if let note = note {
+        Text(note)
+          .font(Theme.font(11))
+          .foregroundColor(Theme.faint)
+          .lineSpacing(2)
+          .fixedSize(horizontal: false, vertical: true)
+      }
     }
   }
 
-  private var hint: String {
+  /// Said only when something is wrong; how to use the tiles is in their
+  /// tooltip.
+  private var note: String? {
     if !store.soundsAvailable { return L.t("sounds.missing") }
     if let failed = store.soundError { return L.t("sounds.error", L.t("sound." + failed)) }
-    return L.t("sounds.hint")
+    return nil
   }
 
-  private var master: some View {
-    HStack(spacing: 10) {
-      IconButton(symbol: store.audible ? "stop.fill" : "play.fill",
-                 help: L.t(store.audible ? "sounds.stop" : "sounds.play"),
-                 selected: store.audible) {
-        store.toggleAmbient()
-      }
+  private var volume: some View {
+    HStack(spacing: 6) {
+      Image(systemName: "speaker.fill")
+        .font(.system(size: 10))
+        .foregroundColor(Theme.faint)
       Slider(value: Binding(get: { store.settings.master }, set: { store.setMaster($0) }), in: 0...1)
         .controlSize(.small)
         .tint(Theme.accent)
+        .frame(width: 104)
         .background(RegionReporter(id: "master", ui: ui))
-      Text(L.t("percent", L.number(Int((store.settings.master * 100).rounded()))))
-        .font(Theme.font(12).monospacedDigit())
-        .foregroundColor(Theme.dim)
-        .frame(width: 38, alignment: .trailing)
+      Image(systemName: "speaker.wave.3.fill")
+        .font(.system(size: 10))
+        .foregroundColor(Theme.faint)
+      RoundButton(symbol: store.audible ? "stop.fill" : "play.fill",
+                  help: L.t(store.audible ? "sounds.stop" : "sounds.play"),
+                  size: 26, tint: Theme.accent, filled: store.audible) {
+        store.toggleAmbient()
+      }
+      .padding(.leading, 4)
     }
   }
 
@@ -581,6 +540,7 @@ struct MixView: View {
       level: store.settings.level(id),
       breath: breath,
       width: tileWidth,
+      hint: L.t("sounds.hint"),
       onToggle: { store.toggleSound(id) },
       onLevel: { store.setSoundLevel(id, $0) }
     )
@@ -591,7 +551,7 @@ struct MixView: View {
   private var mixes: some View {
     FlowLayout(spacing: 6) {
       ForEach(Array(store.settings.mixes.enumerated()), id: \.element.name) { index, mix in
-        MixChip(name: mix.name, current: index == store.currentMix) {
+        Chip(title: mix.name, current: index == store.currentMix) {
           store.loadMix(mix.name)
         }
         .contextMenu {
@@ -599,7 +559,7 @@ struct MixView: View {
         }
       }
       if canSave && !ui.namingMix {
-        MixChip(name: L.t("mix.save"), current: false) {
+        Chip(title: L.t("mix.save"), current: false) {
           name = ""
           ui.namingMix = true
         }
@@ -608,10 +568,10 @@ struct MixView: View {
         TextField(L.t("mix.name"), text: nameState.projectedValue)
           .textFieldStyle(.plain)
           .font(Theme.font(12))
-          .padding(.horizontal, 8)
-          .frame(width: 170, height: 26)
-          .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.fg.opacity(0.08)))
-          .overlay(RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.accent, lineWidth: 1))
+          .padding(.horizontal, 10)
+          .frame(width: 170, height: 24)
+          .background(Capsule().fill(Theme.fg.opacity(0.07)))
+          .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.8), lineWidth: 1.5))
           .focused($naming)
           .onSubmit {
             store.saveMix(name)
@@ -630,58 +590,5 @@ struct MixView: View {
           }
       }
     }
-  }
-}
-
-@MainActor
-struct OptionsView: View {
-  @ObservedObject var store: RipeStore
-  let shortcut: GlobalShortcut
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      ForEach(Flag.allCases, id: \.self) { flag in
-        OptionRow(title: L.t("option." + flag.rawValue), isOn: store.settings[flag]) { on in
-          store.setFlag(flag, on)
-        }
-        if flag == .focusDnd && store.settings.focusDnd && store.focusShortcuts == false {
-          Text(L.t("dnd.setup"))
-            .font(Theme.font(11))
-            .foregroundColor(Theme.faint)
-            .lineSpacing(2)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 6)
-        }
-      }
-      ShortcutRow(shortcut: shortcut)
-      OptionRow(title: L.t("option.launchAtLogin"), isOn: store.launchAtLogin) { on in
-        store.setLaunchAtLogin(on)
-      }
-      HStack {
-        Spacer()
-        Button(L.t("action.quit")) { NSApp.terminate(nil) }
-          .buttonStyle(.plain)
-          .font(Theme.font(12))
-          .foregroundColor(Theme.dim)
-          .padding(.top, 10)
-      }
-    }
-  }
-}
-
-/// The keys the panel answers to, as keycaps in one centred row.
-@MainActor
-struct KeyHints: View {
-  private let keys: [(String, String)] = [
-    ("Space", "toggle"), ("← →", "one"), ("↑ ↓", "five"), ("R", "reset"), ("E", "type"),
-  ]
-
-  var body: some View {
-    HStack(spacing: 14) {
-      ForEach(0..<keys.count, id: \.self) { index in
-        KeyHint(key: keys[index].0, label: L.t("key." + keys[index].1))
-      }
-    }
-    .frame(maxWidth: .infinity)
   }
 }
