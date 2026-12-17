@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · clic derecho para iniciar o pausar, Opción-clic para saltar",
+  "sounds.missing": "Esta copia de Ripe se compiló sin sus sonidos. Vuelve a compilarla con make para traerlos de Blanket.",
+  "option.launchAtLogin": "Abrir Ripe al iniciar sesión",
+  "dnd.setup": "macOS no deja que ninguna app active No molestar por sí sola. En la app Atajos, crea dos atajos llamados “Ripe Focus On” y “Ripe Focus Off” que lo activen y lo desactiven; el README explica cómo.",
+  "action.quit": "Salir de Ripe",
+  "mix.remove": "Quitar esta mezcla"
+}

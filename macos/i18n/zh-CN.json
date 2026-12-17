@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · 右键单击开始或暂停，按住 Option 单击跳过",
+  "sounds.missing": "此 Ripe 构建时未包含声音。请用 make 重新构建，以从 Blanket 获取声音。",
+  "option.launchAtLogin": "登录时打开 Ripe",
+  "dnd.setup": "macOS 不允许任何 App 自行开启勿扰模式。请在“快捷指令”App 中创建两个名为 “Ripe Focus On” 和 “Ripe Focus Off” 的快捷指令来开启和关闭它；README 中有具体步骤。",
+  "action.quit": "退出 Ripe",
+  "mix.remove": "删除此混音"
+}

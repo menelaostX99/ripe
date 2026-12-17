@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · rechtsklik om te starten of te pauzeren, Option-klik om over te slaan",
+  "sounds.missing": "Deze versie van Ripe is gebouwd zonder geluiden. Bouw hem opnieuw met make om ze bij Blanket op te halen.",
+  "option.launchAtLogin": "Open Ripe bij inloggen",
+  "dnd.setup": "macOS laat geen app zelf Niet storen aanzetten. Maak in de app Opdrachten twee opdrachten met de namen “Ripe Focus On” en “Ripe Focus Off” die het aan- en uitzetten; de README laat zien hoe.",
+  "action.quit": "Stop Ripe",
+  "mix.remove": "Verwijder deze mix"
+}

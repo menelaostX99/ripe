@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 node tests/model.test.js
 node tests/strings.test.js
+node tests/macos-strings.test.js
 if command -v omarchy >/dev/null; then
   omarchy plugin validate . && echo "manifest: ok"
 fi

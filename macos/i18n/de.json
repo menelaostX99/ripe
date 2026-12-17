@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · Rechtsklick zum Starten oder Pausieren, Wahltaste-Klick zum Überspringen",
+  "sounds.missing": "Diese Ripe-Version wurde ohne ihre Klänge gebaut. Baue sie mit make neu, um sie von Blanket zu holen.",
+  "option.launchAtLogin": "Ripe bei der Anmeldung öffnen",
+  "dnd.setup": "macOS lässt keine App „Nicht stören“ selbst einschalten. Lege in der Kurzbefehle-App zwei Kurzbefehle namens “Ripe Focus On” und “Ripe Focus Off” an, die es ein- und ausschalten; das README zeigt, wie.",
+  "action.quit": "Ripe beenden",
+  "mix.remove": "Diesen Mix entfernen"
+}

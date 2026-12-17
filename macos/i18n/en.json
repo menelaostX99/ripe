@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · right-click to start or pause, Option-click to skip",
+  "sounds.missing": "This copy of Ripe was built without its sounds. Build it again with make to fetch them from Blanket.",
+  "option.launchAtLogin": "Open Ripe at login",
+  "dnd.setup": "macOS lets no app turn on Do Not Disturb by itself. In the Shortcuts app, make two shortcuts named “Ripe Focus On” and “Ripe Focus Off” that turn it on and off; the README shows how.",
+  "action.quit": "Quit Ripe",
+  "mix.remove": "Remove this mix"
+}

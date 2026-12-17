@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · kliknij prawym przyciskiem, aby zacząć lub wstrzymać, z Option, aby pominąć",
+  "sounds.missing": "Ta kopia Ripe została zbudowana bez dźwięków. Zbuduj ją ponownie poleceniem make, aby pobrać je z Blanket.",
+  "option.launchAtLogin": "Otwieraj Ripe po zalogowaniu",
+  "dnd.setup": "macOS nie pozwala żadnej aplikacji samej włączyć trybu Nie przeszkadzać. W aplikacji Skróty utwórz dwa skróty o nazwach “Ripe Focus On” i “Ripe Focus Off”, które go włączają i wyłączają; README pokazuje jak.",
+  "action.quit": "Zakończ Ripe",
+  "mix.remove": "Usuń ten miks"
+}

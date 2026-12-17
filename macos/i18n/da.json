@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · højreklik for at starte eller sætte på pause, Option-klik for at springe over",
+  "sounds.missing": "Denne kopi af Ripe blev bygget uden sine lyde. Byg den igen med make for at hente dem fra Blanket.",
+  "option.launchAtLogin": "Åbn Ripe ved login",
+  "dnd.setup": "macOS lader ingen app slå Forstyr ikke til af sig selv. Lav to genveje i appen Genveje med navnene “Ripe Focus On” og “Ripe Focus Off”, der slår det til og fra; README viser hvordan.",
+  "action.quit": "Afslut Ripe",
+  "mix.remove": "Fjern dette mix"
+}

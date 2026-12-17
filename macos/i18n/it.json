@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · clic destro per avviare o mettere in pausa, Opzione-clic per saltare",
+  "sounds.missing": "Questa copia di Ripe è stata compilata senza i suoi suoni. Ricompilala con make per prenderli da Blanket.",
+  "option.launchAtLogin": "Apri Ripe al login",
+  "dnd.setup": "macOS non permette a nessuna app di attivare Non disturbare da sola. Nell'app Comandi Rapidi, crea due comandi chiamati “Ripe Focus On” e “Ripe Focus Off” che lo attivano e disattivano; il README spiega come.",
+  "action.quit": "Esci da Ripe",
+  "mix.remove": "Rimuovi questo mix"
+}

@@ -1,0 +1,31 @@
+name: macOS
+
+# Builds Ripe.app on every change to the Mac port or to what it shares with
+# the plugin, runs every test, and keeps the app as a download.
+on:
+  push:
+    paths: ["macos/**", "i18n/**", "tests/**", "Model.js", "chime.wav", "manifest.json", ".github/workflows/macos.yml"]
+  pull_request:
+    paths: ["macos/**", "i18n/**", "tests/**", "Model.js", "chime.wav", "manifest.json", ".github/workflows/macos.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plugin and string tests
+        run: tests/run
+      - name: Swift tests
+        working-directory: macos
+        run: swift test
+      - name: Build Ripe.app
+        working-directory: macos
+        run: make app
+      - name: Zip
+        working-directory: macos/build
+        run: ditto -c -k --keepParent Ripe.app Ripe-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ripe-macOS
+          path: macos/build/Ripe-macOS.zip

@@ -1,0 +1,8 @@
+{
+  "tooltip": "Ripe · clic droit pour démarrer ou mettre en pause, Option-clic pour passer",
+  "sounds.missing": "Cette copie de Ripe a été compilée sans ses sons. Recompilez-la avec make pour les récupérer depuis Blanket.",
+  "option.launchAtLogin": "Ouvrir Ripe à l'ouverture de session",
+  "dnd.setup": "macOS ne laisse aucune app activer Ne pas déranger d'elle-même. Dans l'app Raccourcis, créez deux raccourcis nommés “Ripe Focus On” et “Ripe Focus Off” qui l'activent et le désactivent ; le README explique comment.",
+  "action.quit": "Quitter Ripe",
+  "mix.remove": "Supprimer ce mix"
+}
