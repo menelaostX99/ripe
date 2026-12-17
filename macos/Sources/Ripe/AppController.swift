@@ -166,8 +166,25 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     guard !popover.isShown, let button = statusItem.button else { return }
     activateApp()
     popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-    popover.contentViewController?.view.window?.makeKey()
+    clearFocus()
+    // SwiftUI can hand the minutes field the keyboard once it has laid the
+    // panel out, so look again a moment later.
+    perform(#selector(clearFocus), with: nil, afterDelay: 0.05)
     storeDidTick()
+  }
+
+  /// The panel opens with no field taking the keyboard, so every key goes
+  /// to the panel. E (or a click) puts the cursor in the minutes field.
+  @objc private func clearFocus() {
+    guard let window = panelWindow else { return }
+    window.makeKey()
+    if window.firstResponder is NSText || window.firstResponder is NSTextField {
+      window.makeFirstResponder(nil)
+    }
+  }
+
+  func popoverDidShow(_ notification: Notification) {
+    clearFocus()
   }
 
   @objc private func openPanelLater() {
@@ -230,6 +247,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     // Typing into the minutes field or a mix name.
     if window.firstResponder is NSText { return false }
 
+    // A few keys, the Mac way: everything else is a click away.
     switch event.keyCode {
     case 53: closePanel()
     case 49, 36, 76: store.toggle()
@@ -239,16 +257,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     case 125: store.nudge(-5)
     default:
       switch key {
-      case "s": store.skip()
       case "r": store.reset()
-      case "m": store.toggleAmbient()
-      case "n": store.nextMix()
-      case "o": ui.showOptions.toggle()
       case "e": ui.editMinutes()
-      case "1": store.selectPhase(.focus)
-      case "2": store.selectPhase(.rest)
-      case "+", "=": store.nudge(1)
-      case "-": store.nudge(-1)
       default: return false
       }
     }

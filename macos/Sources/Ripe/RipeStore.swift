@@ -251,9 +251,12 @@ final class RipeStore: NSObject, ObservableObject {
     let fresh = idle
     alert = nil
     heldAlert = nil
-    if fresh { muted = false }
+    if fresh {
+      muted = false
+      // Set first, so the dial's very first running frame is the wind-up.
+      startedAt = Date()
+    }
     applyTimer(Model.begin(timer, settings, Date.ms))
-    if fresh { startedAt = Date() }
   }
 
   func pause() {

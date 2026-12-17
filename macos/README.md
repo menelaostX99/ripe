@@ -43,21 +43,17 @@ the first time: right-click it, choose **Open**, then **Open** again (or run
 | Right-click or Control-click | Start or pause |
 | Middle-click or Option-click | Skip to the other phase |
 
-The panel has the same keys as on Omarchy:
+The panel keeps to a few keys; everything else is a click away:
 
 | Key | Action |
 | --- | --- |
 | Space / Return | Start or pause |
-| S | Skip to the other phase |
-| R | Start over |
-| 1 / 2 | Focus / break |
-| E | Type a length in minutes, then Return |
 | ← → | One minute less or more |
 | ↑ ↓ | Five minutes more or less |
-| M | Play or stop the sounds |
-| N | Next saved mix |
-| O or ⌘, | Options |
+| R | Start over |
+| E | Type a length in minutes, then Return |
 | Esc or ⌘W | Close |
+| ⌘, | Options |
 | ⌘Q | Quit Ripe |
 
 Scroll over the minutes, the volume, or a sound's tile to turn it up or

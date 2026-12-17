@@ -81,6 +81,12 @@ enum Ease {
     let x = max(0, min(1, t))
     return 1 - pow(1 - x, 3)
   }
+
+  /// Starts gently, ends gently: no lurch on the first frame.
+  static func inOutCubic(_ t: Double) -> Double {
+    let x = max(0, min(1, t))
+    return x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2
+  }
 }
 
 // ---- the tomato

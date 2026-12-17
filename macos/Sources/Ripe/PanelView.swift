@@ -158,25 +158,32 @@ struct PhaseTabs: View {
 struct Dial: View {
   @ObservedObject var store: RipeStore
 
-  private let size: CGFloat = 212
-  private let stroke: CGFloat = 5
-  private var orbit: CGFloat { (size - stroke) / 2 - 4 }
+  /// How long the wind-up at the start of a session takes.
+  static let windLength = 0.8
+  /// How long the ring of light at the end of a phase takes.
+  static let rippleLength = 0.6
 
-  /// Frames are only drawn while something moves: a running clock, or the
-  /// wind-up and the ripple just after a start or an end.
-  private var moving: Bool {
-    if store.running { return true }
-    let recent = Date().addingTimeInterval(-1)
-    if let started = store.startedAt, started > recent { return true }
-    if let finished = store.finishedAt, finished > recent { return true }
+  private let size: CGFloat = 212
+
+  /// The wind-up or the ripple is playing: frames at the display's own rate.
+  private var animating: Bool {
+    let now = Date()
+    if let started = store.startedAt, now.timeIntervalSince(started) < Dial.windLength + 0.1 { return true }
+    if let finished = store.finishedAt, now.timeIntervalSince(finished) < Dial.rippleLength + 0.1 { return true }
     return false
   }
 
   var body: some View {
-    Button {
+    let animating = self.animating
+    // A running clock moves slowly and needs few frames; the wind-up and
+    // the ripple get every frame the display can show.
+    let schedule: AnimationTimelineSchedule = .animation(
+      minimumInterval: animating ? nil : 1.0 / 30.0,
+      paused: !animating && !store.running)
+    return Button {
       store.toggle()
     } label: {
-      TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !moving)) { context in
+      TimelineView(schedule) { context in
         face(at: context.date)
       }
       .frame(width: size, height: size)
@@ -193,79 +200,31 @@ struct Dial: View {
     // Starting a session winds the dial up like a kitchen timer: the ring
     // and its minute marks sweep round to full, then the clock takes over.
     let sinceStart = store.startedAt.map { date.timeIntervalSince($0) } ?? -1
-    let winding = !reduce && sinceStart >= 0 && sinceStart < 0.52
-    let wind = winding ? Ease.outCubic(sinceStart / 0.52) : 1
-    let shown = winding ? wind : remaining
+    let winding = !reduce && store.running && sinceStart >= 0 && sinceStart < Dial.windLength
+    let wind = winding ? Ease.inOutCubic(sinceStart / Dial.windLength) : 1
 
     // A phase ran out with the panel open: one ring of light leaves the dial.
     let sinceEnd = store.finishedAt.map { date.timeIntervalSince($0) } ?? -1
-    let rippling = !reduce && sinceEnd >= 0 && sinceEnd < 0.6
-    let ripple = Ease.outCubic(sinceEnd / 0.6)
+    let rippling = !reduce && sinceEnd >= 0 && sinceEnd < Dial.rippleLength
 
-    let color = store.phase == .focus ? Theme.accent : Theme.fg
-    let angle = 2 * Double.pi * (1 - max(0, min(1, shown)))
-
+    let drawing = DialDrawing(
+      size: size,
+      remaining: remaining,
+      wind: wind,
+      winding: winding,
+      ripple: rippling ? Ease.outCubic(sinceEnd / Dial.rippleLength) : nil,
+      idle: store.idle,
+      running: store.running,
+      paused: store.paused,
+      color: store.phase == .focus ? Theme.accent : Theme.fg,
+      fg: Theme.fg,
+      accent: Theme.accent
+    )
     return ZStack {
-      if rippling {
-        Circle()
-          .stroke(Theme.accent, lineWidth: 2)
-          .frame(width: size - 8, height: size - 8)
-          .scaleEffect(1 + 0.16 * ripple)
-          .opacity(0.7 * (1 - ripple))
-      }
-      ticks(remaining: remaining, wind: wind)
-      RingView(remaining: shown, color: color.opacity(store.paused ? 0.5 : 1),
-               track: Theme.fg.opacity(0.09), lineWidth: stroke)
-        .frame(width: size - 8, height: size - 8)
-      comet(head: angle, color: color)
-        .opacity(store.running && !winding ? 1 : 0)
-      head(angle: angle, color: color)
-        .opacity(store.idle ? 0 : 1)
+      Canvas { context, _ in drawing.draw(in: &context) }
       center(at: t)
     }
     .frame(width: size, height: size)
-  }
-
-  /// Sixty minute marks: minutes still to run stay lit, spent ones go dark.
-  private func ticks(remaining: Double, wind: Double) -> some View {
-    ZStack {
-      ForEach(0..<60, id: \.self) { index in
-        let major = index % 5 == 0
-        let at = Double(index) / 60
-        let live = (store.idle || at >= 1 - remaining - 0.0001) && at >= 1 - wind - 0.0001
-        let height: CGFloat = major ? 7 : 4
-        Capsule()
-          .fill(Theme.fg.opacity(live ? (major ? 0.5 : 0.26) : 0.08))
-          .frame(width: major ? 2 : 1, height: height)
-          .offset(y: -(size / 2 - 18 - height / 2))
-          .rotationEffect(.degrees(Double(index) * 6))
-      }
-    }
-  }
-
-  /// A comet's tail behind the head of the ring: dots that shrink and fade
-  /// along the path it has just travelled, never back past the top.
-  private func comet(head: Double, color: Color) -> some View {
-    ZStack {
-      ForEach(0..<14, id: \.self) { index in
-        let angle = head - Double(index + 1) * 0.034
-        let width = stroke * CGFloat(1 - Double(index) / 20)
-        Circle()
-          .fill(color.opacity(0.6 * (1 - Double(index) / 14)))
-          .frame(width: width, height: width)
-          .offset(x: orbit * CGFloat(sin(angle)), y: -orbit * CGFloat(cos(angle)))
-          .opacity(angle > 0 ? 1 : 0)
-      }
-    }
-  }
-
-  /// The head of the ring, with a soft halo, while the clock runs.
-  private func head(angle: Double, color: Color) -> some View {
-    ZStack {
-      Circle().fill(color.opacity(0.22)).frame(width: 22, height: 22)
-      Circle().fill(color).frame(width: 11, height: 11)
-    }
-    .offset(x: orbit * CGFloat(sin(angle)), y: -orbit * CGFloat(cos(angle)))
   }
 
   private func center(at t: Double) -> some View {
@@ -302,6 +261,91 @@ struct Dial: View {
     store.running
       ? L.t("ends", L.time(store.timer.endsAt))
       : L.t("length", L.number(store.sessionMinutes))
+  }
+}
+
+/// Everything around the dial's clock, drawn in one pass on a canvas so a
+/// frame costs little and every frame of the wind-up can be shown.
+struct DialDrawing {
+  let size: CGFloat
+  let remaining: Double
+  let wind: Double
+  let winding: Bool
+  /// How far the ring of light has spread, 0 to 1, or nil.
+  let ripple: Double?
+  let idle: Bool
+  let running: Bool
+  let paused: Bool
+  let color: Color
+  let fg: Color
+  let accent: Color
+
+  private let stroke: CGFloat = 5
+  private var orbit: CGFloat { (size - stroke) / 2 - 4 }
+  private var center: CGPoint { CGPoint(x: size / 2, y: size / 2) }
+
+  /// A point on a circle round the centre, `angle` radians clockwise from
+  /// the top.
+  private func point(_ angle: Double, _ radius: CGFloat) -> CGPoint {
+    CGPoint(x: center.x + radius * CGFloat(sin(angle)), y: center.y - radius * CGFloat(cos(angle)))
+  }
+
+  private func dot(_ at: CGPoint, _ diameter: CGFloat) -> Path {
+    Path(ellipseIn: CGRect(x: at.x - diameter / 2, y: at.y - diameter / 2, width: diameter, height: diameter))
+  }
+
+  func draw(in context: inout GraphicsContext) {
+    let shown = max(0, min(1, winding ? wind : remaining))
+    let head = 2 * Double.pi * (1 - shown)
+
+    if let ripple = ripple {
+      let radius = (size - 8) / 2 * CGFloat(1 + 0.16 * ripple)
+      context.stroke(dot(center, radius * 2), with: .color(accent.opacity(0.7 * (1 - ripple))), lineWidth: 2)
+    }
+
+    // Sixty minute marks: minutes still to run stay lit, spent ones go dark.
+    for index in 0..<60 {
+      let major = index % 5 == 0
+      let at = Double(index) / 60
+      let live = (idle || at >= 1 - remaining - 0.0001) && at >= 1 - wind - 0.0001
+      let width: CGFloat = major ? 2 : 1
+      let height: CGFloat = major ? 7 : 4
+      let mark = Path(roundedRect: CGRect(x: -width / 2, y: -(size / 2 - 18), width: width, height: height),
+                      cornerRadius: width / 2)
+        .applying(CGAffineTransform(rotationAngle: CGFloat(at * 2 * Double.pi))
+          .concatenating(CGAffineTransform(translationX: center.x, y: center.y)))
+      context.fill(mark, with: .color(fg.opacity(live ? (major ? 0.5 : 0.26) : 0.08)))
+    }
+
+    // The track, and the ring from its head round to the top.
+    context.stroke(dot(center, orbit * 2), with: .color(fg.opacity(0.09)), lineWidth: stroke)
+    if shown > 0.001 {
+      var arc = Path()
+      let steps = max(2, Int(shown * 360))
+      for step in 0...steps {
+        let angle = head + (2 * Double.pi - head) * Double(step) / Double(steps)
+        if step == 0 { arc.move(to: point(angle, orbit)) } else { arc.addLine(to: point(angle, orbit)) }
+      }
+      context.stroke(arc, with: .color(color.opacity(paused ? 0.5 : 1)),
+                     style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+    }
+
+    // A comet's tail behind the head: dots that shrink and fade along the
+    // path it has just travelled, never back past the top.
+    if running && !winding {
+      for index in 0..<14 {
+        let angle = head - Double(index + 1) * 0.034
+        guard angle > 0 else { continue }
+        let diameter = stroke * CGFloat(1 - Double(index) / 20)
+        context.fill(dot(point(angle, orbit), diameter), with: .color(color.opacity(0.6 * (1 - Double(index) / 14))))
+      }
+    }
+
+    // The head of the ring, with a soft halo.
+    if !idle {
+      context.fill(dot(point(head, orbit), 22), with: .color(color.opacity(0.22)))
+      context.fill(dot(point(head, orbit), 11), with: .color(color))
+    }
   }
 }
 
@@ -621,22 +665,17 @@ struct OptionsView: View {
   }
 }
 
-/// Every key the panel answers to, as keycaps in two centred rows.
+/// The keys the panel answers to, as keycaps in one centred row.
 @MainActor
 struct KeyHints: View {
-  private let rows: [[(String, String)]] = [
-    [("Space", "toggle"), ("S", "skip"), ("R", "reset"), ("1 2", "phase"), ("E", "type")],
-    [("← →", "one"), ("↑ ↓", "five"), ("M", "sounds"), ("N", "mix"), ("O", "options")],
+  private let keys: [(String, String)] = [
+    ("Space", "toggle"), ("← →", "one"), ("↑ ↓", "five"), ("R", "reset"), ("E", "type"),
   ]
 
   var body: some View {
-    VStack(spacing: 7) {
-      ForEach(0..<rows.count, id: \.self) { row in
-        HStack(spacing: 14) {
-          ForEach(0..<rows[row].count, id: \.self) { index in
-            KeyHint(key: rows[row][index].0, label: L.t("key." + rows[row][index].1))
-          }
-        }
+    HStack(spacing: 14) {
+      ForEach(0..<keys.count, id: \.self) { index in
+        KeyHint(key: keys[index].0, label: L.t("key." + keys[index].1))
       }
     }
     .frame(maxWidth: .infinity)
