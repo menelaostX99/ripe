@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · clic droit pour démarrer ou mettre en pause, Option-clic pour passer",
+  "tooltip": "Ripe · clic droit pour plus d'options",
   "sounds.missing": "Cette copie de Ripe a été compilée sans ses sons. Recompilez-la avec make pour les récupérer depuis Blanket.",
   "option.launchAtLogin": "Ouvrir Ripe à l'ouverture de session",
   "dnd.setup": "macOS ne laisse aucune app activer Ne pas déranger d'elle-même. Dans l'app Raccourcis, créez deux raccourcis nommés “Ripe Focus On” et “Ripe Focus Off” qui l'activent et le désactivent ; le README explique comment.",
   "action.quit": "Quitter Ripe",
-  "mix.remove": "Supprimer ce mix"
+  "mix.remove": "Supprimer ce mix",
+  "menu.open": "Ouvrir Ripe",
+  "menu.about": "À propos de Ripe",
+  "option.shortcut": "Démarrer ou mettre en pause depuis n'importe où",
+  "shortcut.none": "Aucun",
+  "shortcut.press": "Tapez un raccourci…",
+  "shortcut.hint": "Maintenez ⌘, ⌥ ou ⌃ et appuyez sur une touche. Échap annule ; Effacer supprime le raccourci.",
+  "shortcut.taken": "Une autre app utilise déjà ce raccourci. Cliquez pour en choisir un autre.",
+  "about.sounds": "Sons d'ambiance offerts par Blanket, de Rafael Mardojai CM, et par les preneurs de son qui ont partagé leur travail :",
+  "about.edited": "retouché par %1",
+  "about.publicDomain": "Domaine public",
+  "about.decoder": "Décodage Ogg Vorbis par stb_vorbis, de Sean Barrett."
 }

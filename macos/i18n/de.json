@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · Rechtsklick zum Starten oder Pausieren, Wahltaste-Klick zum Überspringen",
+  "tooltip": "Ripe · Rechtsklick für mehr",
   "sounds.missing": "Diese Ripe-Version wurde ohne ihre Klänge gebaut. Baue sie mit make neu, um sie von Blanket zu holen.",
   "option.launchAtLogin": "Ripe bei der Anmeldung öffnen",
   "dnd.setup": "macOS lässt keine App „Nicht stören“ selbst einschalten. Lege in der Kurzbefehle-App zwei Kurzbefehle namens “Ripe Focus On” und “Ripe Focus Off” an, die es ein- und ausschalten; das README zeigt, wie.",
   "action.quit": "Ripe beenden",
-  "mix.remove": "Diesen Mix entfernen"
+  "mix.remove": "Diesen Mix entfernen",
+  "menu.open": "Ripe öffnen",
+  "menu.about": "Über Ripe",
+  "option.shortcut": "Von überall starten oder pausieren",
+  "shortcut.none": "Keiner",
+  "shortcut.press": "Tastenkürzel drücken …",
+  "shortcut.hint": "Halte ⌘, ⌥ oder ⌃ und drücke eine Taste. Esc bricht ab; Entfernen löscht das Kürzel.",
+  "shortcut.taken": "Eine andere App nutzt dieses Kürzel bereits. Klicke, um ein anderes zu wählen.",
+  "about.sounds": "Umgebungsklänge mit freundlicher Genehmigung von Blanket von Rafael Mardojai CM und von den Aufnehmenden, die ihre Arbeit geteilt haben:",
+  "about.edited": "bearbeitet von %1",
+  "about.publicDomain": "Gemeinfrei",
+  "about.decoder": "Ogg-Vorbis-Dekodierung mit stb_vorbis von Sean Barrett."
 }

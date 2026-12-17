@@ -8,6 +8,7 @@ import RipeCore
 struct PanelView: View {
   @ObservedObject var store: RipeStore
   @ObservedObject var ui: PanelState
+  let shortcut: GlobalShortcut
 
   var body: some View {
     VStack(spacing: 16) {
@@ -18,7 +19,7 @@ struct PanelView: View {
           .fill(Theme.fg.opacity(0.08))
           .frame(width: 1)
           .frame(maxHeight: .infinity)
-        MixColumn(store: store, ui: ui)
+        MixColumn(store: store, ui: ui, shortcut: shortcut)
           .frame(width: 352)
       }
       .fixedSize(horizontal: false, vertical: true)
@@ -455,6 +456,7 @@ struct MinutesStepper: View {
 struct MixColumn: View {
   @ObservedObject var store: RipeStore
   @ObservedObject var ui: PanelState
+  let shortcut: GlobalShortcut
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -479,7 +481,7 @@ struct MixColumn: View {
           .offset(x: ui.showOptions ? -14 : 0)
           .allowsHitTesting(!ui.showOptions)
           .accessibilityHidden(ui.showOptions)
-        OptionsView(store: store)
+        OptionsView(store: store, shortcut: shortcut)
           .opacity(ui.showOptions ? 1 : 0)
           .offset(x: ui.showOptions ? 0 : 14)
           .allowsHitTesting(ui.showOptions)
@@ -634,6 +636,7 @@ struct MixView: View {
 @MainActor
 struct OptionsView: View {
   @ObservedObject var store: RipeStore
+  let shortcut: GlobalShortcut
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -650,6 +653,7 @@ struct OptionsView: View {
             .padding(.vertical, 6)
         }
       }
+      ShortcutRow(shortcut: shortcut)
       OptionRow(title: L.t("option.launchAtLogin"), isOn: store.launchAtLogin) { on in
         store.setLaunchAtLogin(on)
       }

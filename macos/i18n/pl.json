@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · kliknij prawym przyciskiem, aby zacząć lub wstrzymać, z Option, aby pominąć",
+  "tooltip": "Ripe · kliknij prawym przyciskiem, aby zobaczyć więcej",
   "sounds.missing": "Ta kopia Ripe została zbudowana bez dźwięków. Zbuduj ją ponownie poleceniem make, aby pobrać je z Blanket.",
   "option.launchAtLogin": "Otwieraj Ripe po zalogowaniu",
   "dnd.setup": "macOS nie pozwala żadnej aplikacji samej włączyć trybu Nie przeszkadzać. W aplikacji Skróty utwórz dwa skróty o nazwach “Ripe Focus On” i “Ripe Focus Off”, które go włączają i wyłączają; README pokazuje jak.",
   "action.quit": "Zakończ Ripe",
-  "mix.remove": "Usuń ten miks"
+  "mix.remove": "Usuń ten miks",
+  "menu.open": "Otwórz Ripe",
+  "menu.about": "Ripe – informacje",
+  "option.shortcut": "Zaczynaj lub wstrzymuj z dowolnego miejsca",
+  "shortcut.none": "Brak",
+  "shortcut.press": "Naciśnij skrót…",
+  "shortcut.hint": "Przytrzymaj ⌘, ⌥ lub ⌃ i naciśnij klawisz. Esc anuluje; Delete usuwa skrót.",
+  "shortcut.taken": "Inna aplikacja używa już tego skrótu. Kliknij, aby wybrać inny.",
+  "about.sounds": "Dźwięki otoczenia dzięki uprzejmości Blanket autorstwa Rafaela Mardojaia CM oraz autorów nagrań, którzy udostępnili swoją pracę:",
+  "about.edited": "edycja: %1",
+  "about.publicDomain": "Domena publiczna",
+  "about.decoder": "Dekodowanie Ogg Vorbis: stb_vorbis autorstwa Seana Barretta."
 }

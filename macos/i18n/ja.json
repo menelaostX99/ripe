@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · 右クリックで開始または一時停止、Option-クリックでスキップ",
+  "tooltip": "Ripe · 右クリックでその他の操作",
   "sounds.missing": "この Ripe はサウンドなしでビルドされています。make でビルドし直すと Blanket から取得します。",
   "option.launchAtLogin": "ログイン時に Ripe を開く",
   "dnd.setup": "macOS ではアプリが自分でおやすみモードをオンにすることはできません。ショートカット App で “Ripe Focus On” と “Ripe Focus Off” という名前の 2 つのショートカットを作り、オンとオフを切り替えてください。手順は README にあります。",
   "action.quit": "Ripe を終了",
-  "mix.remove": "このミックスを削除"
+  "mix.remove": "このミックスを削除",
+  "menu.open": "Ripe を開く",
+  "menu.about": "Ripe について",
+  "option.shortcut": "どこからでも開始・一時停止",
+  "shortcut.none": "なし",
+  "shortcut.press": "ショートカットを入力…",
+  "shortcut.hint": "⌘、⌥、⌃ のいずれかを押しながらキーを押してください。Esc で取り消し、Delete でショートカットを削除します。",
+  "shortcut.taken": "このショートカットは別の App が使用しています。クリックして別のものを選んでください。",
+  "about.sounds": "環境音は Rafael Mardojai CM による Blanket と、録音を共有してくださった方々のご厚意によるものです:",
+  "about.edited": "編集: %1",
+  "about.publicDomain": "パブリックドメイン",
+  "about.decoder": "Ogg Vorbis のデコードには Sean Barrett による stb_vorbis を使用しています。"
 }

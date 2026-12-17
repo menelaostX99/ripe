@@ -40,8 +40,12 @@ the first time: right-click it, choose **Open**, then **Open** again (or run
 | On the menu bar icon | Does |
 | --- | --- |
 | Click | Open or close the panel |
-| Right-click or Control-click | Start or pause |
+| Right-click or Control-click | A menu: start or pause, skip, start over, sounds, options, About |
 | Middle-click or Option-click | Skip to the other phase |
+
+**From anywhere**, Control-Option-P (⌃⌥P) starts or pauses the timer. To
+change it, open the options, click the shortcut, and type a new one (it needs
+⌘, ⌥ or ⌃); Esc cancels and Delete removes it.
 
 The panel keeps to a few keys; everything else is a click away:
 
@@ -154,6 +158,9 @@ AppKit, so `swift test` covers them; keep it in step with `Model.js`.
 `tests/macos-strings.test.js` checks both.
 
 ## Credits
+
+**About Ripe** (in the right-click menu) lists every recording with its
+recordist, source, and licence.
 
 The sounds are Blanket's, by [Rafael Mardojai CM](https://rafaelmardojai.com)
 and its contributors, recorded by the people listed in the main README and in

@@ -10,6 +10,7 @@ import RipeCore
 final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   let store: RipeStore
   let ui: PanelState
+  let shortcut: GlobalShortcut
 
   private let statusItem: NSStatusItem
   private let popover: NSPopover
@@ -28,11 +29,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   init(store: RipeStore) {
     self.store = store
     ui = PanelState()
+    shortcut = GlobalShortcut()
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     popover = NSPopover()
     alerts = AlertController(store: store)
     super.init()
     store.app = self
+    shortcut.onPress = { [weak self] in self?.store.toggle() }
     setUpStatusItem()
     setUpPopover()
     setUpMonitors()
@@ -81,13 +84,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     button.setAccessibilityTitle("Ripe")
   }
 
-  /// Click for the panel; right-click (or Control-click) to start or pause;
+  /// Click for the panel; right-click (or Control-click) for the menu;
   /// middle-click (or Option-click) to skip.
   @objc private func statusClicked(_ sender: Any?) {
     let event = NSApp.currentEvent
     let flags = event?.modifierFlags ?? []
     if event?.type == .rightMouseDown || flags.contains(.control) {
-      store.toggle()
+      showMenu()
     } else if flags.contains(.option) {
       store.skip()
     } else {
@@ -143,13 +146,65 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
   }
 
+  // ---- the menu
+
+  /// The right-click menu: what the timer can do now, and the app itself.
+  private func showMenu() {
+    let menu = NSMenu()
+    menu.autoenablesItems = false
+    let toggle = store.running ? "action.pause" : store.paused ? "action.resume" : "action.start"
+    let start = item(L.t(toggle), #selector(menuToggle), in: menu)
+    if let combo = shortcut.combo { start.toolTip = combo.label }
+    item(L.t("action.skip." + store.phase.rawValue), #selector(menuSkip), in: menu)
+    item(L.t("action.reset"), #selector(menuReset), in: menu).isEnabled = !store.idle
+    if store.soundsAvailable {
+      menu.addItem(.separator())
+      item(L.t(store.audible ? "sounds.stop" : "sounds.play"), #selector(menuSounds), in: menu)
+    }
+    menu.addItem(.separator())
+    item(L.t("menu.open"), #selector(menuOpen), in: menu)
+    item(L.t("options.open") + "…", #selector(menuOptions), in: menu)
+    item(L.t("menu.about"), #selector(menuAbout), in: menu)
+    menu.addItem(.separator())
+    item(L.t("action.quit"), #selector(quit), in: menu).keyEquivalent = "q"
+
+    if popover.isShown { closePanel() }
+    statusItem.menu = menu
+    statusItem.button?.performClick(nil)
+    statusItem.menu = nil
+  }
+
+  @discardableResult
+  private func item(_ title: String, _ action: Selector, in menu: NSMenu) -> NSMenuItem {
+    let entry = NSMenuItem(title: title, action: action, keyEquivalent: "")
+    entry.target = self
+    menu.addItem(entry)
+    return entry
+  }
+
+  @objc private func menuToggle() { store.toggle() }
+  @objc private func menuSkip() { store.skip() }
+  @objc private func menuReset() { store.reset() }
+  @objc private func menuSounds() { store.toggleAmbient() }
+  @objc private func menuOpen() { openPanel() }
+
+  @objc private func menuOptions() {
+    ui.showOptions = true
+    openPanel()
+  }
+
+  @objc private func menuAbout() {
+    activateApp()
+    NSApp.orderFrontStandardAboutPanel(options: [.credits: Credits.text()])
+  }
+
   // ---- the panel
 
   private func setUpPopover() {
     popover.behavior = .transient
     popover.animates = !Theme.reduceMotion
     popover.delegate = self
-    let host = NSHostingController(rootView: PanelView(store: store, ui: ui))
+    let host = NSHostingController(rootView: PanelView(store: store, ui: ui, shortcut: shortcut))
     host.sizingOptions = [.preferredContentSize]
     popover.contentViewController = host
   }
@@ -197,6 +252,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
   func popoverDidClose(_ notification: Notification) {
     closedAt = Date()
+    shortcut.stopRecording()
     ui.reset()
     storeDidTick()
   }
@@ -231,6 +287,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   private func handleKey(_ event: NSEvent) -> Bool {
     if alerts.isShown { return alerts.handleKey(event) }
     guard popover.isShown, let window = panelWindow, event.window === window else { return false }
+    // Typing a new global shortcut in the options.
+    if shortcut.recording { return shortcut.record(event) }
 
     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
     let key = (event.charactersIgnoringModifiers ?? "").lowercased()

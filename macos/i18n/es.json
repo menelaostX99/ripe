@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · clic derecho para iniciar o pausar, Opción-clic para saltar",
+  "tooltip": "Ripe · clic derecho para más opciones",
   "sounds.missing": "Esta copia de Ripe se compiló sin sus sonidos. Vuelve a compilarla con make para traerlos de Blanket.",
   "option.launchAtLogin": "Abrir Ripe al iniciar sesión",
   "dnd.setup": "macOS no deja que ninguna app active No molestar por sí sola. En la app Atajos, crea dos atajos llamados “Ripe Focus On” y “Ripe Focus Off” que lo activen y lo desactiven; el README explica cómo.",
   "action.quit": "Salir de Ripe",
-  "mix.remove": "Quitar esta mezcla"
+  "mix.remove": "Quitar esta mezcla",
+  "menu.open": "Abrir Ripe",
+  "menu.about": "Acerca de Ripe",
+  "option.shortcut": "Iniciar o pausar desde cualquier lugar",
+  "shortcut.none": "Ninguno",
+  "shortcut.press": "Pulsa un atajo…",
+  "shortcut.hint": "Mantén ⌘, ⌥ o ⌃ y pulsa una tecla. Esc cancela; Suprimir elimina el atajo.",
+  "shortcut.taken": "Otra app ya usa este atajo. Haz clic para elegir otro.",
+  "about.sounds": "Sonidos ambientales cortesía de Blanket, de Rafael Mardojai CM, y de los autores de las grabaciones que compartieron su trabajo:",
+  "about.edited": "editado por %1",
+  "about.publicDomain": "Dominio público",
+  "about.decoder": "Decodificación Ogg Vorbis con stb_vorbis, de Sean Barrett."
 }

@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · högerklicka för att starta eller pausa, alternativklicka för att hoppa över",
+  "tooltip": "Ripe · högerklicka för mer",
   "sounds.missing": "Den här kopian av Ripe byggdes utan sina ljud. Bygg den igen med make för att hämta dem från Blanket.",
   "option.launchAtLogin": "Öppna Ripe vid inloggning",
   "dnd.setup": "macOS låter ingen app slå på Stör ej av sig själv. Skapa två genvägar i appen Genvägar med namnen “Ripe Focus On” och “Ripe Focus Off” som slår på och av det; README visar hur.",
   "action.quit": "Avsluta Ripe",
-  "mix.remove": "Ta bort den här mixen"
+  "mix.remove": "Ta bort den här mixen",
+  "menu.open": "Öppna Ripe",
+  "menu.about": "Om Ripe",
+  "option.shortcut": "Starta eller pausa varifrån som helst",
+  "shortcut.none": "Inget",
+  "shortcut.press": "Skriv ett kortkommando…",
+  "shortcut.hint": "Håll ned ⌘, ⌥ eller ⌃ och tryck på en tangent. Esc avbryter; Delete tar bort kortkommandot.",
+  "shortcut.taken": "En annan app använder redan det här kortkommandot. Klicka för att välja ett annat.",
+  "about.sounds": "Bakgrundsljuden kommer med vänligt tillstånd från Blanket av Rafael Mardojai CM och från de inspelare som delat med sig av sitt arbete:",
+  "about.edited": "redigerat av %1",
+  "about.publicDomain": "Allmän egendom",
+  "about.decoder": "Ogg Vorbis-avkodning med stb_vorbis av Sean Barrett."
 }

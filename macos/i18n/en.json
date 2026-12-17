@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · right-click to start or pause, Option-click to skip",
+  "tooltip": "Ripe · right-click for more",
   "sounds.missing": "This copy of Ripe was built without its sounds. Build it again with make to fetch them from Blanket.",
   "option.launchAtLogin": "Open Ripe at login",
   "dnd.setup": "macOS lets no app turn on Do Not Disturb by itself. In the Shortcuts app, make two shortcuts named “Ripe Focus On” and “Ripe Focus Off” that turn it on and off; the README shows how.",
   "action.quit": "Quit Ripe",
-  "mix.remove": "Remove this mix"
+  "mix.remove": "Remove this mix",
+  "menu.open": "Open Ripe",
+  "menu.about": "About Ripe",
+  "option.shortcut": "Start or pause from anywhere",
+  "shortcut.none": "None",
+  "shortcut.press": "Type a shortcut…",
+  "shortcut.hint": "Hold ⌘, ⌥ or ⌃ and press a key. Esc cancels; Delete removes the shortcut.",
+  "shortcut.taken": "Another app already uses this shortcut. Click to choose another.",
+  "about.sounds": "Ambient sounds courtesy of Blanket by Rafael Mardojai CM, and of the recordists who shared their work:",
+  "about.edited": "edited by %1",
+  "about.publicDomain": "Public domain",
+  "about.decoder": "Ogg Vorbis decoding by stb_vorbis, by Sean Barrett."
 }

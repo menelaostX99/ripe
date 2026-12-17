@@ -1,8 +1,19 @@
 {
-  "tooltip": "Ripe · rechtsklik om te starten of te pauzeren, Option-klik om over te slaan",
+  "tooltip": "Ripe · rechtsklik voor meer",
   "sounds.missing": "Deze versie van Ripe is gebouwd zonder geluiden. Bouw hem opnieuw met make om ze bij Blanket op te halen.",
   "option.launchAtLogin": "Open Ripe bij inloggen",
   "dnd.setup": "macOS laat geen app zelf Niet storen aanzetten. Maak in de app Opdrachten twee opdrachten met de namen “Ripe Focus On” en “Ripe Focus Off” die het aan- en uitzetten; de README laat zien hoe.",
   "action.quit": "Stop Ripe",
-  "mix.remove": "Verwijder deze mix"
+  "mix.remove": "Verwijder deze mix",
+  "menu.open": "Open Ripe",
+  "menu.about": "Over Ripe",
+  "option.shortcut": "Start of pauzeer van overal",
+  "shortcut.none": "Geen",
+  "shortcut.press": "Typ een toetscombinatie…",
+  "shortcut.hint": "Houd ⌘, ⌥ of ⌃ ingedrukt en druk op een toets. Esc annuleert; Delete verwijdert de combinatie.",
+  "shortcut.taken": "Een andere app gebruikt deze combinatie al. Klik om een andere te kiezen.",
+  "about.sounds": "Omgevingsgeluiden met dank aan Blanket van Rafael Mardojai CM en aan de opnemers die hun werk deelden:",
+  "about.edited": "bewerkt door %1",
+  "about.publicDomain": "Publiek domein",
+  "about.decoder": "Ogg Vorbis-decodering met stb_vorbis van Sean Barrett."
 }
