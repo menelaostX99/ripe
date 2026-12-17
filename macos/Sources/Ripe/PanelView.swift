@@ -38,7 +38,13 @@ struct PanelView: View {
 struct TimerColumn: View {
   @ObservedObject var store: RipeStore
   @ObservedObject var ui: PanelState
-  @State private var ctaHover = false
+  // A plain State, not the @State macro: the macro's plugin comes only
+  // with the full Xcode, and Ripe builds with the Command Line Tools.
+  private let ctaHoverState = State(initialValue: false)
+  private var ctaHover: Bool {
+    get { ctaHoverState.wrappedValue }
+    nonmutating set { ctaHoverState.wrappedValue = newValue }
+  }
 
   var body: some View {
     VStack(spacing: 16) {
@@ -306,7 +312,11 @@ struct Dial: View {
 struct MinutesStepper: View {
   @ObservedObject var store: RipeStore
   @ObservedObject var ui: PanelState
-  @State private var text = ""
+  private let textState = State(initialValue: "")
+  private var text: String {
+    get { textState.wrappedValue }
+    nonmutating set { textState.wrappedValue = newValue }
+  }
   @FocusState private var focused: Bool
 
   private var range: ClosedRange<Int> { Model.limits[store.phase] ?? 1...180 }
@@ -316,40 +326,7 @@ struct MinutesStepper: View {
     HStack(spacing: 6) {
       IconButton(symbol: "minus", size: 26) { bump(-1) }
         .opacity(value > range.lowerBound ? 1 : 0.4)
-      TextField("", text: $text)
-        .textFieldStyle(.plain)
-        .font(Theme.font(13, .bold).monospacedDigit())
-        .multilineTextAlignment(.center)
-        .frame(width: 46, height: 26)
-        .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.fg.opacity(focused ? 0.1 : 0.06)))
-        .overlay(
-          RoundedRectangle(cornerRadius: Theme.corner)
-            .strokeBorder(focused ? Theme.accent : Theme.fg.opacity(0.12), lineWidth: 1)
-        )
-        .focused($focused)
-        .onSubmit {
-          commit()
-          focused = false
-        }
-        .onExitCommand {
-          text = String(value)
-          focused = false
-        }
-        .onChange(of: text) { typed in
-          let digits = String(typed.filter(\.isNumber).prefix(3))
-          if digits != typed { text = digits }
-        }
-        .onChange(of: focused) { now in
-          if !now { commit() }
-        }
-        .onChange(of: value) { next in
-          if !focused { text = String(next) }
-        }
-        .onChange(of: ui.editRequest) { _ in
-          focused = true
-        }
-        .onAppear { text = String(value) }
-        .background(RegionReporter(id: "stepper", ui: ui))
+      field
       IconButton(symbol: "plus", size: 26) { bump(1) }
         .opacity(value < range.upperBound ? 1 : 0.4)
       Text(L.t("unit.min"))
@@ -357,6 +334,61 @@ struct MinutesStepper: View {
         .foregroundColor(Theme.dim)
         .padding(.leading, 4)
     }
+  }
+
+  private var field: some View {
+    let box = TextField("", text: textState.projectedValue)
+      .textFieldStyle(.plain)
+      .font(Theme.font(13, .bold).monospacedDigit())
+      .multilineTextAlignment(.center)
+      .frame(width: 46, height: 26)
+      .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.fg.opacity(focused ? 0.1 : 0.06)))
+      .overlay(
+        RoundedRectangle(cornerRadius: Theme.corner)
+          .strokeBorder(focused ? Theme.accent : Theme.fg.opacity(0.12), lineWidth: 1)
+      )
+      .focused($focused)
+    let typed = box
+      .onSubmit { submit() }
+      .onExitCommand { cancel() }
+      .onChange(of: text) { digitsOnly($0) }
+      .onChange(of: focused) { focusChanged($0) }
+    return typed
+      .onChange(of: value) { valueChanged($0) }
+      .onChange(of: ui.editRequest) { editRequested($0) }
+      .onAppear { show() }
+      .background(RegionReporter(id: "stepper", ui: ui))
+  }
+
+  private func submit() {
+    commit()
+    focused = false
+  }
+
+  private func cancel() {
+    text = String(value)
+    focused = false
+  }
+
+  private func digitsOnly(_ typed: String) {
+    let digits = String(typed.filter(\.isNumber).prefix(3))
+    if digits != typed { text = digits }
+  }
+
+  private func focusChanged(_ now: Bool) {
+    if !now { commit() }
+  }
+
+  private func valueChanged(_ next: Int) {
+    if !focused { text = String(next) }
+  }
+
+  private func editRequested(_ request: Int) {
+    focused = true
+  }
+
+  private func show() {
+    text = String(value)
   }
 
   private func bump(_ delta: Int) {
@@ -418,7 +450,11 @@ struct MixColumn: View {
 struct MixView: View {
   @ObservedObject var store: RipeStore
   @ObservedObject var ui: PanelState
-  @State private var name = ""
+  private let nameState = State(initialValue: "")
+  private var name: String {
+    get { nameState.wrappedValue }
+    nonmutating set { nameState.wrappedValue = newValue }
+  }
   @FocusState private var naming: Bool
 
   private let spacing: CGFloat = 6
@@ -523,7 +559,7 @@ struct MixView: View {
         }
       }
       if ui.namingMix {
-        TextField(L.t("mix.name"), text: $name)
+        TextField(L.t("mix.name"), text: nameState.projectedValue)
           .textFieldStyle(.plain)
           .font(Theme.font(12))
           .padding(.horizontal, 8)

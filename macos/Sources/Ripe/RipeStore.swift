@@ -2,7 +2,7 @@ import AppKit
 import AVFoundation
 import IOKit.pwr_mgt
 import ServiceManagement
-import UserNotifications
+@preconcurrency import UserNotifications
 import RipeCore
 
 /// The names of the two shortcuts that switch Do Not Disturb, which macOS

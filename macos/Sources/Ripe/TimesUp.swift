@@ -315,7 +315,13 @@ struct ChoiceButton: View {
   let armed: Bool
   let action: () -> Void
 
-  @State private var hovering = false
+  // A plain State, not the @State macro: the macro's plugin comes only
+  // with the full Xcode, and Ripe builds with the Command Line Tools.
+  private let hoveringState = State(initialValue: false)
+  private var hovering: Bool {
+    get { hoveringState.wrappedValue }
+    nonmutating set { hoveringState.wrappedValue = newValue }
+  }
 
   var body: some View {
     Button {

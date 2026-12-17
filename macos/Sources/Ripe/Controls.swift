@@ -62,7 +62,13 @@ struct IconButton: View {
   var size: CGFloat = 36
   let action: () -> Void
 
-  @State private var hovering = false
+  // A plain State, not the @State macro: the macro's plugin comes only
+  // with the full Xcode, and Ripe builds with the Command Line Tools.
+  private let hoveringState = State(initialValue: false)
+  private var hovering: Bool {
+    get { hoveringState.wrappedValue }
+    nonmutating set { hoveringState.wrappedValue = newValue }
+  }
 
   var body: some View {
     Button(action: action) {
@@ -124,9 +130,21 @@ struct SoundTile: View {
   let onToggle: () -> Void
   let onLevel: (Double) -> Void
 
-  @State private var hovering = false
-  @State private var pressed = false
-  @State private var dragging = false
+  private let hoveringState = State(initialValue: false)
+  private var hovering: Bool {
+    get { hoveringState.wrappedValue }
+    nonmutating set { hoveringState.wrappedValue = newValue }
+  }
+  private let pressedState = State(initialValue: false)
+  private var pressed: Bool {
+    get { pressedState.wrappedValue }
+    nonmutating set { pressedState.wrappedValue = newValue }
+  }
+  private let draggingState = State(initialValue: false)
+  private var dragging: Bool {
+    get { draggingState.wrappedValue }
+    nonmutating set { draggingState.wrappedValue = newValue }
+  }
 
   var body: some View {
     let ink = active ? Theme.fg : Theme.dim
@@ -194,7 +212,11 @@ struct MixChip: View {
   let current: Bool
   let action: () -> Void
 
-  @State private var hovering = false
+  private let hoveringState = State(initialValue: false)
+  private var hovering: Bool {
+    get { hoveringState.wrappedValue }
+    nonmutating set { hoveringState.wrappedValue = newValue }
+  }
 
   var body: some View {
     Button(action: action) {
