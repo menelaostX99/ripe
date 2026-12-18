@@ -2,6 +2,8 @@
 
 **The same tomato, in your Mac's menu bar.**
 
+![Ripe on macOS: starting a focus session from the menu bar, with the countdown beside the tomato](preview.gif)
+
 This is a native port of [Ripe](../README.md) for macOS 13 Ventura and later:
 a Swift menu bar app with the same timer, the same soundscape, and the same
 time's-up screen. It shares the plugin's timer rules (ported from `Model.js`,

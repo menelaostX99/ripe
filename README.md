@@ -79,6 +79,8 @@ hl.layer_rule({
 Ripe also runs as a native macOS menu bar app, with the same timer, sounds,
 and time's-up screen. See [macos/README.md](macos/README.md).
 
+![Ripe on macOS](macos/preview.gif)
+
 ## Remove
 
 ```bash
