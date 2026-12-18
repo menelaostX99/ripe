@@ -171,7 +171,9 @@ Every sound in Ripe's soundscape, and every sound icon, comes from
 **[Blanket](https://github.com/rafaelmardojai/blanket)** by
 [Rafael Mardojai CM](https://rafaelmardojai.com) and its contributors. Ripe
 bundles none of them: it reads them from the copy of Blanket installed on your
-own machine. If you enjoy the soundscape, the credit is theirs. Go give
+own machine. (The Mac app is the exception: its build fetches the sounds
+from Blanket's repository and bundles them, with the credits below shown in
+its About window.) If you enjoy the soundscape, the credit is theirs. Go give
 Blanket a star, and consider
 [supporting its author](https://rafaelmardojai.com/donate/).
 

@@ -160,10 +160,42 @@ AppKit, so `swift test` covers them; keep it in step with `Model.js`.
 
 ## Credits
 
-**About Ripe** (in the right-click menu) lists every recording with its
-recordist, source, and licence.
+### Sounds
 
-The sounds are Blanket's, by [Rafael Mardojai CM](https://rafaelmardojai.com)
-and its contributors, recorded by the people listed in the main README and in
-`Ripe.app/Contents/Resources/Sounds/SOUNDS_LICENSING.md`. stb_vorbis is by
-Sean Barrett (public domain / MIT). Ripe's own code is MIT licensed.
+Every sound in Ripe's soundscape comes from
+**[Blanket](https://github.com/rafaelmardojai/blanket)** by
+[Rafael Mardojai CM](https://rafaelmardojai.com) and its contributors. If you
+enjoy the soundscape, the credit is theirs: go give Blanket a star, and
+consider [supporting its author](https://rafaelmardojai.com/donate/).
+
+The recordings are the work of the people below, as listed in Blanket's
+[sound licensing](https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md).
+Ripe bundles them unchanged from Blanket 0.8.0; "Editor" is who prepared a
+recording for Blanket. The same credits are in the app, under **About Ripe**.
+
+| Sound | Author | Editor | License |
+| :-- | :-- | :-- | :-- |
+| [Birds](https://freesound.org/people/kvgarlic/sounds/156826/) | kvgarlic | Porrumentzio | CC0 |
+| [Boat](https://freesound.org/people/Falcet/sounds/439365/) | Falcet | Porrumentzio | CC0 |
+| [City](https://freesound.org/people/gezortenplotz/sounds/44796/) | gezortenplotz | Porrumentzio | CC BY |
+| [Coffee shop](https://soundbible.com/1664-Restaurant-Ambiance.html) | stephan | | Public Domain |
+| [Fireplace](https://soundbible.com/1543-Fireplace.html) | ezwa | | Public Domain |
+| [Pink noise](https://es.wikipedia.org/wiki/Archivo:Pink_noise.ogg) | Omegatron | | CC BY-SA |
+| [Rain](https://freesound.org/people/alex36917/sounds/524605/) | alex36917 | Porrumentzio | CC BY |
+| [Summer night](https://soundbible.com/2083-Crickets-Chirping-At-Night.html) | Lisa Redfern | | Public Domain |
+| [Storm](https://freesound.org/people/digifishmusic/sounds/41739/) | Digifish music | Porrumentzio | CC BY |
+| [Stream](https://freesound.org/people/gluckose/sounds/333987/) | gluckose | | CC0 |
+| [Train](https://freesound.org/people/SDLx/sounds/259988/) | SDLx | | CC BY 3.0 |
+| [Waves](https://freesound.org/people/Luftrum/sounds/48412/) | Luftrum | Porrumentzio | CC BY |
+| [White noise](https://commons.wikimedia.org/w/index.php?title=File%3AWhite-noise-sound-20sec-mono-44100Hz.ogg) | Jorge Stolfi | | CC BY-SA |
+| [Wind](https://freesound.org/people/felix.blume/sounds/217506/) | felix.blume | Porrumentzio | CC0 |
+
+Licences: [CC0](https://creativecommons.org/publicdomain/zero/1.0/),
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), and the other
+[Creative Commons licences](https://creativecommons.org/licenses/).
+
+### Code
+
+[stb_vorbis](https://github.com/nothings/stb) by Sean Barrett (public domain
+/ MIT) decodes the sounds. Ripe's own code is MIT licensed; see
+[LICENSE](../LICENSE).
